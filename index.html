@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Begger of Stable</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<h1>The Begger of Stable</h1>
+<p class="sub" data-t="西暦1年、ローマ帝国の街。帰国のためのシングラフォスを盗賊に奪われ、言葉も分からないまま馬屋に放り捨てられた異邦人があなたです。言葉を覚え、生き延び、人と結ばれて子を残してください。子がいなければ家系は絶え、子がいればその子が次の世代のあなたになります。西暦2000年まで、あと何世代。">AD 1, a city of the Roman Empire. Your syngraphos — the document you need to get home — has been stolen by thieves, and you have been dumped in a stable without a word of the local tongue. Learn the language, survive, form bonds, and leave a child behind. No child, and your line ends; with a child, that child becomes you in the next generation. How many generations to AD 2000?</p>
+<div class="layout">
+<aside class="col-log">
+<h2 data-t="耳に入ってきたこと">耳に入ってきたこと</h2>
+<div id="log"></div>
+<h2 data-t="覚えた単語">覚えた単語</h2>
+<div id="dict"></div>
+<h2 data-t="分かったこと">分かったこと</h2>
+<div id="lore"></div>
+</aside>
+<div class="col-main">
+<div class="lv" id="lv"></div>
+<div class="bars">
+<div class="bar"><span data-t="体力">体力</span><div class="track"><div class="fill" id="b-st"></div></div><span class="num" id="n-st"></span></div>
+<div class="bar"><span data-t="満腹">満腹</span><div class="track"><div class="fill" id="b-hu"></div></div><span class="num" id="n-hu"></span></div>
+<div class="bar"><span data-t="言葉">言葉</span><div class="track"><div class="fill" id="b-w"></div></div><span class="num" id="n-w"></span></div>
+</div>
+<p class="sub" id="stat"></p>
+<h2 data-t="対面中の相手">対面中の相手</h2>
+<div id="face"></div>
+<h2 data-t="家系と特徴">家系と特徴</h2>
+<div id="fam"></div>
+<div class="acts" id="acts"></div>
+</div>
+</div>
+<button id="spdBtn">×3</button>
+<button id="pauseBtn">一時停止</button>
+<button id="setBtn" data-t="設定">設定</button>
+<div id="setPanel" hidden>
+<h2 data-t="設定">設定</h2>
+<div class="row"><label><span data-t="表示言語">表示言語</span> <select id="uiSel"></select></label><label><span data-t="学ぶ言語">学ぶ言語</span> <select id="langSel"></select></label><button id="nw" data-t="見放す（最初から）">見放す（最初から）</button></div>
+<p data-t="言語を変えると、その言語を学ぶ状態に切り替わります。覚えた言葉は言語ごとに残ります。「見放す」は今の人生と家系を捨てて、西暦1年からやり直します。">言語を変えると、その言語を学ぶ状態に切り替わります。覚えた言葉は言語ごとに残ります。「見放す」は今の人生と家系を捨てて、西暦1年からやり直します。</p>
+<h2 data-t="家族の記録">家族の記録</h2>
+<div id="famList"></div>
+<p data-t="結婚すると、その家族の記録が残ります（最大5件）。家系が絶えたあとでも、ここから記録の家族の子としてやり直せます。">結婚すると、その家族の記録が残ります（最大5件）。家系が絶えたあとでも、ここから記録の家族の子としてやり直せます。</p>
+<h2 data-t="セーブデータ">セーブデータ</h2>
+<textarea id="sv" aria-label="セーブデータ"></textarea>
+<div class="row"><button id="ex" data-t="書き出す">書き出す</button><button id="im" data-t="読み込む">読み込む</button></div>
+</div>
+</main>
+<script src="js/langs.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/patrons.js"></script>
+<script src="js/life.js"></script>
+<script src="js/people.js"></script>
+<script src="js/world.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/events.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

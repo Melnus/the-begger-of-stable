@@ -1,0 +1,51 @@
+:root{--bg:#e4e8dc;--panel:#d6dccb;--ink:#222a22;--dim:#5d675b;--acc:#8a5a2b;--bar:#b9c2ab;--line:#a9b39b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171c17;--panel:#212821;--ink:#d8dccb;--dim:#8c9585;--acc:#c9a15a;--bar:#2e372e;--line:#3a443a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171c17;--panel:#212821;--ink:#d8dccb;--dim:#8c9585;--acc:#c9a15a;--bar:#2e372e;--line:#3a443a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.8}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 2px}
+.sub{color:var(--dim);font-size:.9rem;margin:0 0 16px}
+.lv{font-size:1.15rem;border-left:4px solid var(--acc);padding:2px 12px;margin:0 0 14px}
+.bars{display:grid;gap:8px;margin-bottom:14px}
+.bar{display:grid;grid-template-columns:4.5em 1fr 4em;align-items:center;gap:8px;font-size:.9rem}
+.track{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--acc);width:0}
+.num{text-align:right;color:var(--dim)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 8px;text-align:left;cursor:pointer;line-height:1.4}
+button small{display:block;color:var(--dim);font-size:.75rem}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+h2{font-size:1rem;margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:2px}
+#log p{margin:0 0 8px;font-size:.95rem}
+#log .fx{color:var(--acc);font-weight:700;letter-spacing:.04em}
+#log .old{opacity:.6}
+#dict{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:.88rem}#dict b{color:var(--acc)}#log .kn small{color:var(--dim);font-weight:400}#log .kn{font-weight:700}#lore p{margin:0 0 6px;font-size:.92rem}
+.empty{color:var(--dim);font-size:.9rem}
+textarea{width:100%;height:70px;font:.75rem monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.row{display:flex;gap:8px;margin-top:6px}
+.row button{text-align:center;flex:1}
+.cat{margin:12px 0 4px;font-weight:700;opacity:.8;font-size:.95em}
+.layout{display:grid;grid-template-columns:1fr;gap:4px 22px}
+#face{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px;margin:0 0 8px}
+#face p{margin:4px 0}
+@media (min-width:900px){
+ main{max-width:1120px}
+ .layout{grid-template-columns:minmax(0,1fr) 330px}
+ .col-side{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow-y:auto;padding-right:4px}
+}
+.layout{display:grid;grid-template-columns:minmax(104px,29%) minmax(0,1fr);gap:4px 14px}
+.col-log{position:sticky;top:6px;align-self:start;max-height:calc(100vh - 12px);overflow-y:auto;font-size:.86em;padding-right:2px}
+.col-log h2{font-size:1em}
+main{max-width:1120px}
+#setBtn{position:fixed;right:10px;bottom:10px;z-index:20;padding:8px 16px;border-radius:999px;text-align:center;background:var(--panel)}
+#setPanel{position:fixed;right:10px;bottom:58px;z-index:20;width:min(92vw,400px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 16px 16px;max-height:72vh;overflow-y:auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#face button{display:block;width:100%;margin:4px 0;text-align:left}
+
+#spdBtn{position:fixed;right:202px;bottom:10px;z-index:20;padding:8px 14px;border-radius:999px;text-align:center;background:var(--panel)}
+#pauseBtn{position:fixed;right:104px;bottom:10px;z-index:20;padding:8px 16px;border-radius:999px;text-align:center;background:var(--panel)}
+.actw{display:flex;gap:4px}.actw>button:first-child{flex:1;min-width:0}.rep{flex:0 0 32px;padding:0;font-size:.95rem}.rep.on{background:var(--acc);border-color:var(--acc);color:#fff}
