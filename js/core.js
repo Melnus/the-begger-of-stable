@@ -41,7 +41,7 @@ async function buildOffline(){
   for(const sc of scripts){combined+=await (await fetch(sc.getAttribute("src"))).text()+"\n"}
   let first=true;
   html=html.replace(/<script src="[^"]+"><\/script>/g,()=>{if(first){first=false;return "<script>\n"+combined.replace(/\$/g,"$$$$")+"<\/script>"}return ""});
-  if(/<script src=/.test(html))throw new Error("inline failed");
+  if(html.includes("<scr"+"ipt src="))throw new Error("inline failed");
   dl(html);
  }catch(e){alert(t("オフライン版を作れませんでした"))}
 }
