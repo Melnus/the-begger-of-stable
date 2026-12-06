@@ -49,3 +49,5 @@ main{max-width:1120px}
 #spdBtn{position:fixed;right:202px;bottom:10px;z-index:20;padding:8px 14px;border-radius:999px;text-align:center;background:var(--panel)}
 #pauseBtn{position:fixed;right:104px;bottom:10px;z-index:20;padding:8px 16px;border-radius:999px;text-align:center;background:var(--panel)}
 .actw{display:flex;gap:4px}.actw>button:first-child{flex:1;min-width:0}.rep{flex:0 0 32px;padding:0;font-size:.95rem}.rep.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+.catmore{display:block;width:100%;margin:2px 0 14px;padding:6px;font-size:.85em;opacity:.85}
