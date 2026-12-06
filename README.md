@@ -19,8 +19,8 @@ and the line ends. Roughly thirty generations stand between you and AD 2000.
 
 The UI is in English by default and can be switched to Japanese in the
 settings (⚙ button, bottom right). The in-game language your character learns
-(Latin first, then Greek, Aramaic, Persian, Sanskrit, Chinese or Egyptian
-depending on where life takes you) is a separate system from the UI language.
+(Latin first, then Greek, Aramaic, Persian, Sanskrit, Chinese, Egyptian,
+Germanic or Old Norse depending on where life takes you) is a separate system from the UI language.
 
 Saves live in the browser's `localStorage`. Family records — snapshots taken
 at each marriage, up to five — are stored separately, so a line that dies out
@@ -42,6 +42,13 @@ can be restarted as a child of a recorded family.
 - **A rival house** — once you have standing, another family competes with
   yours in business and fame across generations: scout them, outcompete
   them, slander them, duel them, marry into them, or make peace.
+- **Cultures that differentiate** — your house starts Roman, Greek, Germanic
+  or Norse depending on origin, and as centuries pass it becomes Frankish,
+  then French; Germanic, then German; Norse, then Danish; Roman, then
+  Italian, Spanish, English or Byzantine. Culture decides inheritance
+  (estate intact, equal division, division among sons, or odal succession
+  by the eldest son) and where you climb: the Senate, the folk assembly
+  (thing), or a royal court. Names follow the culture too.
 - **History happens** — era events from the Battle of the Teutoburg Forest
   (AD 9) to 1939, with effects that depend on where your family lives.
 - **Family insurance** — adoption, and the family records described above,
@@ -65,6 +72,7 @@ the-begger-of-stable/
 ├── js/
 │   ├── langs.js      language packs and the world map
 │   ├── i18n.js       UI dictionaries (English / Japanese)
+│   ├── logt.js       narrative log translation table
 │   ├── core.js       state, saving, hearing and word learning
 │   ├── actions.js    the action list
 │   ├── patrons.js    patrons (people you rely on)
@@ -82,5 +90,5 @@ JavaScript with no build-time dependencies beyond Python for `build.py`.
 
 ## Status
 
-In active development. The narrative log text is currently Japanese only;
-the UI, actions and system text are fully bilingual.
+In active development. The UI, actions, system text and narrative log are
+bilingual (English / Japanese).

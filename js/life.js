@@ -42,7 +42,7 @@ function childTick(){
 }
 function concRisk(nm){if(S.spouse&&Math.random()<.4){S.anger=(S.anger||0)+2;const an=S.anger;if(an>=3){S.spouse=null;S.anger=0;S.conc=null;say({p:nm+"とのことが早速"+spouseWord()+"にバレた。けちょんけちょんにされ、"+spouseWord()+"は出ていき、"+nm+"も去った。"})}else say({p:nm+"とのことが"+spouseWord()+"にバレた。けちょんけちょんに言い負かされた。(怒り "+an+"/3)"})}}
 function wealthTick(){S.wt=(S.wt||0)+1;if(S.wt%20)return;
- {const NF2=[10,20,35,55,80];const o2=S.office||0;if(o2<5&&(S.fame||0)>=NF2[o2]&&S.fh!==o2){S.fh=o2;say({p:"名声が"+OFFICES[o2+1]+"に届くほどになった。「場所」のコマンド『元老院の階段を上る』から官職を求められる。"})}}
+ {const NF2=[10,20,35,55,80];const o2=S.office||0;if(o2<5&&(S.fame||0)>=NF2[o2]&&S.fh!==o2){S.fh=o2;say({p:"名声が"+offices()[o2+1]+"に届くほどになった。「場所」のコマンド『元老院の階段を上る』から官職を求められる。"})}}
 
  if(S.land){S.c+=S.land*6;if(S.land>=2&&Math.random()<.15)S.sv=(S.sv||0)+1;if(Math.random()<.02){S.land--;say({p:"戦火と荒天で、土地を1区画失った。"})}}
  if(S.rent){let ri=0;for(let i=0;i<S.rent;i++){if(Math.random()<.08)continue;ri++}S.sv=(S.sv||0)+ri;if(Math.random()<.03){S.rent--;say({p:"賃貸物件が火事で焼けた。残ったのは焼け跡だけだ。"})}}
@@ -67,11 +67,16 @@ function slaveAdult(sl){
   S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:18,job:"事業家",traits:sl.traits.includes("商才")?sl.traits:sl.traits.concat(["商才"]),aff:3,pt:"peddler"});
   say({p:sl.name+"は成人し、育てた恩と学んだ才で小さな事業を興した。解放され、今では取引相手だ。(事業家の知己 "+S.biz+")"})}
  else say({p:sl.name+"は成人した。一人前の働き手だ。"})}
-function servantHtml(){if(!S.servantP)return "";return "<p>"+t("使用人:")+S.servantP.name+"("+S.servantP.age+"歳)</p>"}
-const OFFICES=["なし","クァエストル","アエディリス","プラエトル","コンスル","元老院議員"];
-function titleOf(){if(S.office>0)return OFFICES[S.office];const f=S.fame||0;return f>=30?"街の顔役":f>=15?"広場の弁士":f>=5?"顔の知れた男":""}
-function assetHtml(){const a=[];if(S.villa)a.push("荘園×"+S.villa);if(S.land)a.push("土地×"+S.land);if(S.rent)a.push("賃貸×"+S.rent);if(S.loans&&S.loans.length)a.push("貸付×"+S.loans.length);if(S.tax)a.push("徴税請負中(残り"+S.tax.t+")");if(S.biz)a.push("事業家の知己×"+S.biz);if(S.firm)a.push("事業:"+FIRMS[S.firm.type].n+" Lv"+S.firm.lv+"・従業員"+S.firm.emp);if(S.order)a.push("騎士団 Lv"+S.order.lv+"・騎士"+S.order.knights);if(S.cult)a.push("教団 Lv"+S.cult.lv+"・信者"+S.cult.followers);if(S.army!=null)a.push("軍務:"+ARMY_RANKS[S.army]);if(!a.length&&!(S.office>0)&&!(S.fame>0))return "";const NF=[10,20,35,55,80],NG=[2,3,5,8,12];const no=S.office||0;return (S.rival?("<p>"+t("宿敵:")+S.rival.name+"家("+t("名声")+(S.rival.fame||0)+"・"+WEALTHWORD[S.rival.wealth||2]+"・"+t("因縁")+(S.rival.grudge||0)+(S.rival.ally?"・"+t("同盟中"):"")+")</p>"):"")+"<p>"+t("資産:")+a.join(" / ")+((S.office>0)?" / "+t("官職:")+OFFICES[S.office]:"")+" / "+t("名声:")+(S.fame||0)+(no<5?" / "+t("次の官職:")+OFFICES[no+1]+"("+t("名声")+NF[no]+"・"+t("金貨")+NG[no]+")":"")+"</p>"}
-function slaveHtml(){if(!S.slaveList||!S.slaveList.length)return "";return "<p>"+t("奴隷:")+S.slaveList.map(sl=>sl.name+"("+sl.age+"歳"+(sl.age<18?"・育成"+(sl.care||0):"")+"、"+sl.traits.map(t).join(", ")+")").join(" / ")+"</p>"}
+function servantHtml(){if(!S.servantP)return "";return "<p>"+t("使用人:")+S.servantP.name+"("+S.servantP.age+t("歳")+")</p>"}
+const OFFICES_BY={senate:["なし","クァエストル","アエディリス","プラエトル","コンスル","元老院議員"],
+thing:["なし","自由民","長老","首長","大首長","王"],
+court:["なし","従士","騎士","男爵","伯爵","公爵"]};
+const OFFICES=OFFICES_BY.senate;
+function offices(){const c=(typeof CULT!=="undefined"&&CULT[S.culture])||null;return OFFICES_BY[c?c.asm:"senate"]}
+function titleOf(){if(S.office>0)return offices()[S.office];const f=S.fame||0;return f>=30?"街の顔役":f>=15?"広場の弁士":f>=5?"顔の知れた男":""}
+function assetHtml(){const a=[];const _thing=(typeof CULT!=="undefined"&&CULT[S.culture]&&CULT[S.culture].asm==="thing");
+if(S.villa)a.push(t("荘園")+"×"+S.villa);if(S.land)a.push(t("土地")+"×"+S.land);if(S.rent)a.push(t("賃貸")+"×"+S.rent);if(S.loans&&S.loans.length)a.push(t("貸付")+"×"+S.loans.length);if(S.tax)a.push(t("徴税請負中")+"("+t("残り")+S.tax.t+")");if(S.biz)a.push(t("事業家の知己")+"×"+S.biz);if(S.firm)a.push(t("事業:")+t(FIRMS[S.firm.type].n)+" Lv"+S.firm.lv+"・"+t("従業員")+S.firm.emp);if(S.order)a.push(t(_thing?"従士団":"騎士団")+" Lv"+S.order.lv+"・"+t(_thing?"従士":"騎士")+S.order.knights);if(S.cult)a.push(t("教団")+" Lv"+S.cult.lv+"・"+t("信者")+S.cult.followers);if(S.army!=null)a.push(t("軍務:")+t(ARMY_RANKS[S.army]));if(!a.length&&!(S.office>0)&&!(S.fame>0))return "";const NF=[10,20,35,55,80],NG=[2,3,5,8,12];const no=S.office||0;return (S.rival?("<p>"+t("宿敵:")+subNames(S.rival.name)+t("家")+"("+t("名声")+(S.rival.fame||0)+"・"+t(WEALTHWORD[S.rival.wealth||2])+"・"+t("因縁")+(S.rival.grudge||0)+(S.rival.ally?"・"+t("同盟中"):"")+")</p>"):"")+"<p>"+t("資産:")+a.join(" / ")+((S.office>0)?" / "+t("官職:")+t(offices()[S.office]):"")+" / "+t("名声:")+(S.fame||0)+(no<5?" / "+t("次の官職:")+t(offices()[no+1])+"("+t("名声")+NF[no]+"・"+t("金貨")+NG[no]+")":"")+"</p>"}
+function slaveHtml(){if(!S.slaveList||!S.slaveList.length)return "";return "<p>"+t("奴隷:")+S.slaveList.map(sl=>sl.name+"("+sl.age+t("歳")+(sl.age<18?"・"+t("育成")+(sl.care||0):"")+"、"+sl.traits.map(t).join(", ")+")").join(" / ")+"</p>"}
 function depHtml(){if(!S.dep)return "";return "<p>"+t("養っている人:")+S.dep.name+"("+t(S.dep.job)+t("、特徴:")+(S.dep.traits||[]).map(t).join(", ")+")</p>"}
 function homeRank(){return S.home==="big"?4:S.home==="own"?3:S.home==="rent"?2:S.spouse?1:0}
 const MEAL={sis:'お姉さんが温かいスープとパンを出してくれた。「いい子ね」ばかり言われる。',mad:'奥様が肉料理と果物を並べてくれた。',yan:'少女がまたホットドッグを持ってきた。三日連続だ。',kind:'男が簡素だが栄養のある飯を分けてくれた。',dv:'男の食べ残しを床に投げられた。',con:'硬いパンと薄いスープが配られた。',fro:'見張りの合間に、干し肉を渡された。',inn:'女将が残り物のシチューを黙って置いていった。',herbw:'老婆が薬草入りの粥を食べさせてくれた。苦いが体が温まる。',nun:'修道女が祈りのあとに、黒パンと豆のスープをくれた。',schol:'女学者が研究の合間に、黙ってパンを差し出した。',peddler:'行商人が荷を解きながら、干し果物を分けてくれた。',sage:'老学者が自分の昼食を半分分けてくれた。',priest:'神父が施しのパンを多めによそってくれた。',guard:'衛兵が詰所の飯を一緒に食べさせてくれた。'};
@@ -135,7 +140,7 @@ function turn(){
  attract();
  if(S.doom>0){S.doom--;if(S.doom<=0)die()}
 }
-function aging(){S.ag=(S.ag||0)+1;if(S.ag>=45){S.ag=0;S.age++;S.year=(S.year||1)+1;if(S.year===1800&&S.slaveList&&S.slaveList.length){const freed=S.slaveList.slice();S.slaveList=[];S.slaves=0;freed.forEach(sl=>{S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,job:"解放奴隷",traits:sl.traits,aff:2,pt:"kind"})});say({p:"奴隷解放令が出た。あなたの奴隷たちは自由の身になり、恩義ある者は近くに残った。以後、人は金で買えない。"})}if(typeof eraEvent==='function')eraEvent(S.year);if(S.slaveList)for(const sl of S.slaveList.slice()){sl.age++;if(sl.age===18)slaveAdult(sl)}if(S.conc)S.conc.age=(S.conc.age||25)+1;if(S.spouse){S.spouse.age=(S.spouse.age||30)+1;if(S.spouse.age>60&&Math.random()<(S.spouse.age-60)*0.03){say({p:S.spouse.name+"が亡くなった。死別だ。残されたのは、あなたと子たち。"});S.spouse=null;S.st=clamp(S.st-20,0,maxSt())}}if(S.year>=2000){say({p:'――西暦2000年。あなたの家系はここまで続いた。今、末裔は'+S.city+'で暮らしている。【到達】'})}if(S.age>=(hasCombo('頑健な家系')?75:65))die()}}
+function aging(){S.ag=(S.ag||0)+1;if(S.ag>=45){S.ag=0;S.age++;S.year=(S.year||1)+1;if(S.year===1800&&S.slaveList&&S.slaveList.length){const freed=S.slaveList.slice();S.slaveList=[];S.slaves=0;freed.forEach(sl=>{S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,job:"解放奴隷",traits:sl.traits,aff:2,pt:"kind"})});say({p:"奴隷解放令が出た。あなたの奴隷たちは自由の身になり、恩義ある者は近くに残った。以後、人は金で買えない。"})}if(typeof eraEvent==='function')eraEvent(S.year);if(typeof evolveCulture==='function')evolveCulture();if(S.slaveList)for(const sl of S.slaveList.slice()){sl.age++;if(sl.age===18)slaveAdult(sl)}if(S.conc)S.conc.age=(S.conc.age||25)+1;if(S.spouse){S.spouse.age=(S.spouse.age||30)+1;if(S.spouse.age>60&&Math.random()<(S.spouse.age-60)*0.03){say({p:S.spouse.name+"が亡くなった。死別だ。残されたのは、あなたと子たち。"});S.spouse=null;S.st=clamp(S.st-20,0,maxSt())}}if(S.year>=2000){say({p:'――西暦2000年。あなたの家系はここまで続いた。今、末裔は'+S.city+'で暮らしている。【到達】'})}if(S.age>=(hasCombo('頑健な家系')?75:65))die()}}
 function funeralOf(){
  if((S.office||0)>=4)return{t:'元老院の議決で、葬列はフォルムを通った。家名は街に刻まれ、市民が頭を垂れた。'};
  if((S.office||0)>=1)return{t:'官職者の葬式が営まれた。同僚と市民が見送った。'};
