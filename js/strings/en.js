@@ -285,3 +285,15 @@ LOGSTRINGS.en.templates.push(
 [/^教会の寄進が事業に回り、規模が大きくなった。\(事業Lv(.+?)\)$/,"Church donations flowed into the business, expanding it. (Business Lv$1)"],
 [/^教会が巡礼者のための宿屋を始めた。事業がひとつ増えた。$/,"The church opened an inn for pilgrims. A new business is yours."],
 [/^裕福な信者から大きな寄進があった。\(金貨\+1\)$/,"A wealthy believer made a great donation. (Gold +1)"]);
+Object.assign(STRINGS.en,{"モスク":"Mosque","神殿":"Temple","法定相続分":"fixed shares","イスラム":"Islamic"});
+LOGSTRINGS.en.templates.push(
+[/^教団の集会所を(教会|モスク|神殿)に改装した。寄進が集まり始めた。$/,"You renovated the cult hall into a house of worship. Donations begin to flow."],
+[/^新しい支部(教会|モスク|神殿)を建てた。\(支部 (.+?)・信者 (.+?)人\)$/,"You built a new branch house of worship. (Branches $2, followers $3)"],
+[/^司祭を任命した。支部(教会|モスク|神殿)の運営が安定してきた。\(司祭 (.+?)人\)$/,"You appointed a priest. The branch houses run more smoothly. (Priests $2)"],
+[/^(教会|モスク|神殿)の前で寄進を募った。\(銀貨\+(.+?)\)$/,"You solicited donations before the house of worship. (Silver +$2)"],
+[/^信者の寄進で、(教会|モスク|神殿)に土地が寄せられた。\(土地×(.+?)\)$/,"A believer donated land to the house of worship. (Land x$2)"],
+[/^寄進で貸家が(教会|モスク|神殿)のものになった。\(賃貸×(.+?)\)$/,"A rental house was donated to the house of worship. (Rentals x$2)"],
+[/^(教会|モスク|神殿)の寄進が事業に回り、規模が大きくなった。\(事業Lv(.+?)\)$/,"Donations flowed into the business, expanding it. (Business Lv$2)"],
+[/^(教会|モスク|神殿)が巡礼者のための宿屋を始めた。事業がひとつ増えた。$/,"The house of worship opened an inn for pilgrims. A new business is yours."],
+[/^相続は法定相続分の習わしに従い、息子は娘の二倍の分け前を受けた。$/,"By the custom of fixed shares, sons received twice the portion of daughters."]);
+Object.assign(LOGSTRINGS.en.gloss,{"salam":"peace / a greeting","rajul":"man","khubz":"bread","tayyib":"good","ma":"water","bahr":"sea","dhahab":"gold","fidda":"silver","bayt":"house","walad":"child","madina":"city","suq":"market","kitab":"book","qalam":"pen","shams":"sun","qamar":"moon","safina":"ship","tariq":"road","sadiq":"friend","nur":"light"});

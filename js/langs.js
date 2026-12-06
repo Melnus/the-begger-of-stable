@@ -152,15 +152,30 @@ lines:[
 [["ulfr","狼"],["bondi","自由農民"]]],
 jp:["男と女。","子と家。","水とパン。","銀と金。","民会と王。","平和と戦い。","船と魚。","畑と馬。","太陽と月。","狼と自由農民。"],
 gr:[[3,"古ノルド語はフィヨルドと船の言葉。土地（オーダル）は長男が継ぐのが習わし。"],[6,"数は einn(1)、tveir(2)、thrir(3)、fimm(5)、tiu(10)。"]],
-lore:[[["thing"],"シングでは法が読み上げられ、争いが裁かれる。王も法の下にある。"],[["skip"],"船があれば世界は広い。夏は海へ出るのが男の仕事だ。"]]}
+lore:[[["thing"],"シングでは法が読み上げられ、争いが裁かれる。王も法の下にある。"],[["skip"],"船があれば世界は広い。夏は海へ出るのが男の仕事だ。"]]},
+arb:{name:"アラビア語",nameEn:"Arabic",
+lines:[
+[["salam","平和・挨拶"],["rajul","男"]],
+[["khubz","パン"],["tayyib","良い"]],
+[["ma","水"],["bahr","海"]],
+[["dhahab","金"],["fidda","銀"]],
+[["bayt","家"],["walad","子"]],
+[["madina","街"],["suq","市場"]],
+[["kitab","本"],["qalam","筆"]],
+[["shams","太陽"],["qamar","月"]],
+[["safina","船"],["tariq","道"]],
+[["sadiq","友"],["nur","光"]]],
+jp:["平安あれ。男よ。","パンはうまい。","水と海。","金と銀。","家と子。","街と市場。","本と筆。","太陽と月。","船と道。","友と光。"],
+gr:[[3,"アラビア語は商人と学者の言葉。相続は法定相続分で、息子は娘の二倍。"],[6,"数は wahid(1)、ithnan(2)、thalatha(3)、khamsa(5)、ashara(10)。"]],
+lore:[[["suq"],"市場では値段は交渉で決まる。最初の言い値は始まりに過ぎない。"],[["kitab"],"本の街では、知識そのものが財産になる。"]]}
 };
 let LINES=LANGS.lat.lines,JP=LANGS.lat.jp,GR=LANGS.lat.gr,LORE=LANGS.lat.lore;
 function applyLang(code){const L=LANGS[code];if(!L)return;LINES=L.lines;JP=L.jp;GR=L.gr;LORE=L.lore;if(typeof S!=="undefined"&&S)S.lang=code}
 function langName(k){const L=LANGS[k||(typeof S!=="undefined"&&S&&S.lang)||"lat"]||LANGS.lat;return(typeof S!=="undefined"&&S&&S.ui==="en"&&L.nameEn)?L.nameEn:L.name}
-const CURR={lat:["アス","デナリウス","アウレウス"],grc:["オボロス","ドラクマ","スタテル"],ara:["ペラ","シェケル","ミナ"],per:["オボロス","シグロス","ダレイコス"],san:["パナ","カルシャパナ","スヴァルナ"],zho:["五銖銭","銀両","金両"],egy:["キテ","デベン","金のデベン"],ger:["スケアト","シリング","マルク"],nor:["ペニング","エイリル","マルク"]};
-const CURR_EN={lat:["as","denarius","aureus"],grc:["obol","drachma","stater"],ara:["pera","shekel","mina"],per:["obol","siglos","daric"],san:["pana","karshapana","suvarna"],zho:["wuzhu","silver liang","gold liang"],egy:["kite","deben","gold deben"],ger:["sceat","shilling","mark"],nor:["penning","eyrir","mark"]};
+const CURR={lat:["アス","デナリウス","アウレウス"],grc:["オボロス","ドラクマ","スタテル"],ara:["ペラ","シェケル","ミナ"],per:["オボロス","シグロス","ダレイコス"],san:["パナ","カルシャパナ","スヴァルナ"],zho:["五銖銭","銀両","金両"],egy:["キテ","デベン","金のデベン"],ger:["スケアト","シリング","マルク"],nor:["ペニング","エイリル","マルク"],arb:["ファルス","ディルハム","ディーナール"]};
+const CURR_EN={lat:["as","denarius","aureus"],grc:["obol","drachma","stater"],ara:["pera","shekel","mina"],per:["obol","siglos","daric"],san:["pana","karshapana","suvarna"],zho:["wuzhu","silver liang","gold liang"],egy:["kite","deben","gold deben"],ger:["sceat","shilling","mark"],nor:["penning","eyrir","mark"],arb:["fals","dirham","dinar"]};
 function cur(i){const L=S.lang||"lat";if(S&&S.ui==="en")return (CURR_EN[L]||CURR_EN.lat)[i];return (CURR[L]||CURR.lat)[i]}
 function loc(s){return String(s).replace(/銅貨/g,cur(0)).replace(/銀貨/g,cur(1)).replace(/金貨/g,cur(2))}
 function setLang(code){if(typeof S==="undefined"||!S){applyLang(code);return}S.langs=S.langs||{};if(S.lang&&S.lang!==code){S.langs[S.lang]=S.v;S.v=S.langs[code]||{}}applyLang(code)}
 const ORIGIN_LANG={"ガリア":"lat","ゲルマニア":"ger","北方":"nor","ヒスパニア":"lat","エジプト":"egy","シリア":"ara","ギリシア":"grc","ブリタニア":"lat","ヌミディア":"lat","ダキア":"lat","小アジア":"grc"};
-const WORLD=[{n:"ローマ",lang:"lat"},{n:"アテナイ",lang:"grc"},{n:"アレクサンドリア",lang:"grc"},{n:"メンフィス",lang:"egy"},{n:"エルサレム",lang:"ara"},{n:"アンティオキア",lang:"ara"},{n:"クテシフォン",lang:"per"},{n:"パータリプトラ",lang:"san"},{n:"長安",lang:"zho"},{n:"洛陽",lang:"zho"},{n:"リュテティア",lang:"lat"},{n:"マッティウム",lang:"ger"},{n:"カウパング",lang:"nor"}];
+const WORLD=[{n:"ローマ",lang:"lat"},{n:"アテナイ",lang:"grc"},{n:"アレクサンドリア",lang:"grc"},{n:"メンフィス",lang:"egy"},{n:"エルサレム",lang:"ara"},{n:"アンティオキア",lang:"ara"},{n:"クテシフォン",lang:"per"},{n:"パータリプトラ",lang:"san"},{n:"長安",lang:"zho"},{n:"洛陽",lang:"zho"},{n:"リュテティア",lang:"lat"},{n:"マッティウム",lang:"ger"},{n:"カウパング",lang:"nor"},{n:"バグダード",lang:"arb"}];
