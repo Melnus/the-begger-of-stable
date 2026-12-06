@@ -29,13 +29,13 @@ function init(){
  const el=Math.min((Date.now()-S.t)/1000,8*3600);
  if(el>60){const n=Math.min(Math.floor(el/4*.2),400);for(let i=0;i<n;i++)hear(true);S.hu=clamp(S.hu-el*.12,0,100);if(typeof homeRank==="function"&&homeRank()>=2&&!S.away){const B=bedFor();S.st=clamp(S.st+B[1],0,maxSt());S.hu=clamp(S.hu-8,0,100);say({p:"留守の間、家で眠っていた。("+B[0]+")"})}else{S.st=clamp(S.st+Math.min(el*.05,10),0,maxSt())}say({p:"眠っている間も耳は働いていた。"+Math.floor(el/60)+"分のあいだに、聞こえた音が頭に残った。"})}
  render();save();var TICKMS={1:3000,2:1500,3:1000};var tmr=setInterval(tick,TICKMS[S.speed||3]);setInterval(save,10000);
- $("ex").onclick=()=>{$("sv").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
+ $("ex").onclick=()=>{$("sv").value=btoa(unescape(encodeURIComponent(JSON.stringify({__beggarSave:1,state:S,families:famList()}))))};
  {const sb=$("setBtn"),sp=$("setPanel");if(sb&&sp)sb.onclick=()=>{sp.hidden=!sp.hidden}};
  {const pb=$("pauseBtn");if(pb)pb.onclick=()=>{S.paused=!S.paused;render();save()};const sb=$("spdBtn");if(sb)sb.onclick=()=>{S.speed=(S.speed||3)%3+1;clearInterval(tmr);tmr=setInterval(tick,TICKMS[S.speed]);render();save()};
   if(document.addEventListener)document.addEventListener("visibilitychange",()=>{if(document.hidden&&!S.paused){S.paused=true;render();save()}})};
  $("nw").onclick=()=>{if(confirm("本当に最初からやり直しますか？今の家系とセーブは消えます。")){localStorage.removeItem("stable-beggar3");S=fresh();applyLang("lat");mk();render();save()}};
  {const us=$("uiSel");if(us){us.innerHTML=Object.keys(UI_LANGS).map(k=>"<option value=\""+k+"\">"+UI_LANGS[k]+"</option>").join("");us.value=S.ui||"en";us.onchange=()=>{S.ui=us.value;mk();render();save()}}}
  {const ls=$("langSel");if(ls){ls.innerHTML=Object.keys(LANGS).map(k=>"<option value=\""+k+"\">"+LANGS[k].name+"</option>").join("");ls.value=S.lang||"lat";ls.onchange=()=>{setLang(ls.value);say({p:"学ぶ言語を"+LANGS[ls.value].name+"に切り替えた。"});mk();render();save()}}}
- $("im").onclick=()=>{try{S=JSON.parse(decodeURIComponent(escape(atob($("sv").value.trim()))));render();save()}catch(e){$("sv").value="読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"}};
+ $("im").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("sv").value.trim()))));if(o&&o.__beggarSave&&o.state){S=o.state;if(Array.isArray(o.families))try{localStorage.setItem("stable-beggar3-families",JSON.stringify(o.families.slice(-5)))}catch(e){}}else{S=o}render();save()}catch(e){$("sv").value="読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"}};
 }
 init();

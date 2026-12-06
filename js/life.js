@@ -117,6 +117,7 @@ sage:{t:'老学者は教え子たちを集め、あなたの学びを講義で�
 priest:{t:'神父は鐘を鳴らして見送ってくれた。',leg:.4},
 guard:{t:'衛兵たちは簡素ながら礼を尽くして見送ってくれた。',leg:.3}};
 function iq(){return known()+(S.study||0)}
+function svPay(n){const x=n*(1+Math.min(1,iq()/100));const f=Math.floor(x);return f+(Math.random()<x-f?1:0)}
 function sick(k){
  if(k==='風邪'){if(!S.bf[k]){S.bf[k]=4;say({p:'風邪をひいた。しばらく体力が削られる。'})}return}
  S.bf[k]=999;
