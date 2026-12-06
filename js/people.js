@@ -119,7 +119,8 @@ function genPerson(){const sex=Math.random()<.5?"m":"f";const pool=sex==="f"?PTF
 function selP(){if(S.rsel!=null&&S.raised&&S.raised[S.rsel])return S.raised[S.rsel];if(!S.people||!S.people.length)return null;S.sel=Math.max(0,Math.min(S.sel||0,S.people.length-1));return S.people[S.sel]}
 function faceHtml(){
  if(S.market&&S.market.list&&S.market.list.length){const M=S.market;const head=M.kind==="servant"?"使用人の候補:":M.kind==="young"?"奴隷市場(少年少女):":M.kind==="adopt"?"養子の候補:":"奴隷市場:";return "<p>"+t(head)+"</p>"+M.list.map((c,i)=>'<button onclick="pickMarket('+i+')">'+c.name+"("+c.age+t("歳")+"・"+t(c.sex==="f"?"女":"男")+t("、特徴:")+c.traits.map(t).join(", ")+") / "+(M.kind==="young"?(t("銀貨")+c.price):M.kind==="servant"?t("金貨1"):M.kind==="adopt"?t("銀貨5"):t("金貨2"))+"</button>").join("")+'<button onclick="declineMarket()">'+t("買うのをやめる")+"</button>"}
- if(S.techSel){const av=availTech();return "<p>"+t("どの技術を学ぶ？（研究")+(S.rp||0)+")</p>"+av.map((tk,i)=>'<button onclick="pickTech('+i+')">'+t(tk.n)+" ("+t("研究")+tk.cost+") ― "+t(tk.d)+"</button>").join("")+'<button onclick="cancelTech()">'+t("やめる")+"</button>"}  if(S.firmSel)return "<p>"+t("どんな事業を起こす？（銀貨5は支払い済み）")+"</p>"+FIRMS.map((f,i)=>'<button onclick="pickFirm('+i+')">'+t(f.n)+" ― "+t(f.d)+"</button>").join("");
+ if(S.colony&&S.colony.state==="envoy")return "<p>"+t("近くの大国の使者が来た。「我が王の軍門に下れ」。どうする？")+"</p>"+'<button onclick="submitPower()">'+t("軍門に下る(属国になる)")+"</button>"+'<button onclick="resistPower()">'+t("討伐を受ける(独立を守る)")+"</button>";
+  if(S.techSel){const av=availTech();return "<p>"+t("どの技術を学ぶ？（研究")+(S.rp||0)+")</p>"+av.map((tk,i)=>'<button onclick="pickTech('+i+')">'+t(tk.n)+" ("+t("研究")+tk.cost+") ― "+t(tk.d)+"</button>").join("")+'<button onclick="cancelTech()">'+t("やめる")+"</button>"}  if(S.firmSel)return "<p>"+t("どんな事業を起こす？（銀貨5は支払い済み）")+"</p>"+FIRMS.map((f,i)=>'<button onclick="pickFirm('+i+')">'+t(f.n)+" ― "+t(f.d)+"</button>").join("");
  if(S.hire)return "<p>"+t("従業員の候補:")+"</p>"+S.hire.map((c,i)=>'<button onclick="pickHire('+i+')">'+c.name+"("+t(c.kind)+t("、特徴:")+c.traits.map(t).join(", ")+(c.cost?" / "+t("雇い入れ銀貨")+c.cost:"")+")</button>").join("")+'<button onclick="declineHire()">'+t("雇わない")+"</button>";
  if(S.armyPromo)return "<p>"+t("軍で昇進の打診が来ている:")+"</p>"+'<button onclick="promoSafe()">'+t("堅実に務めて昇進する")+"</button>"+'<button onclick="promoRisk()">'+t("危険な任務で手柄を狙う")+"</button>";
  if(S.trip)return "<p>"+t("旅の行き先を選ぶ（家は ")+cityName(S.city)+t(" に残る）")+"</p>"+S.trip.map((w,i)=>'<button onclick="pickTrip('+i+')">'+cityName(w.n)+"("+langName(w.lang)+")</button>").join("")+'<button onclick="cancelTrip()">'+t("やめる")+"</button>";
@@ -218,3 +219,8 @@ function declineDeal(){const D=S.deal;if(!D)return;S.deal=null;if(D.kind==="enga
 function cancelTech(){S.techSel=null;mk();render();save()}
 
 function colonyWord(){if(!S.colony)return "";return ["","開拓地","村","町","領","国"][S.colony.lv]||"国"}
+
+function stateWord(){if(!S.colony)return "";if(S.colony.state==="vassal")return "属国";if(S.colony.state==="independent")return ["首長国","公国","王国","帝国"][S.colony.rank||0];return colonyWord()}
+function powerScore(){return (S.colony?S.colony.pop:0)+((S.order||{}).knights||0)*2+((S.army||0))*8+Math.floor((S.fame||0)/2)+((S.firm||{}).lv||0)*2}
+function submitPower(){S.colony.state="vassal";say({p:"大国の軍門に下った。開拓地は属国として守られるが、収穫の半分は貢ぎ物になる。"});mk();render();save()}
+function resistPower(){const P=powerScore(),E=40+Math.floor((S.year||1)/25)+Math.floor(Math.random()*31);if(P>=E){S.colony.state="independent";S.colony.rank=0;S.fame=(S.fame||0)+5;say({p:"討伐軍を退けた! 開拓地は独立国家として振る舞える。(名声+5)"})}else{S.colony.lv=3;S.colony.pop=Math.max(3,Math.floor(S.colony.pop/2));S.colony.state=null;S.money=Math.floor((S.money||0)*0.7);say({p:"討伐を受けた。開拓地は焼かれ、町まで後退した。だが火種は残っている。"})}mk();render();save()}
