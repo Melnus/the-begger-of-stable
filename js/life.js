@@ -90,6 +90,12 @@ function patronTick(){
  const q=PL[S.p];
  if(q){S.L=S.L||{e:0,f:0,s:0,a:0};S.L[q[0]]=(S.L[q[0]]||0)+q[1]}
  if(Math.random()<.3)say({p:MEAL[S.p]});
+ if(S.p==='yan'&&S.pat){
+  const male=S.pat.sex==='m';
+  if(Math.random()<.3){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.e=clamp((S.L.e||0)+2,0,100);S.st=clamp(S.st-6,0,maxSt());S.yanN=(S.yanN||0)+1;say({p:male?S.pat.name+'が夜中に忍び込んできて、朝まで抱きついて離れなかった。':S.pat.name+'が夜這いに来た。朝まで傍を離れなかった。'})}
+  const rivals=(S.people||[]).filter(pp=>pp.sex!==(S.sex||'m')&&(pp.aff||0)>=2);
+  if(rivals.length&&Math.random()<.35){const v=rivals[0];S.people.splice(S.people.indexOf(v),1);say({p:male?S.pat.name+'が'+v.name+'を追い払った。「僕のものだ」と言い張っている。':S.pat.name+'が'+v.name+'をしっしっと追い払った。「あたしだけ見てればいいの」'})}
+ }
  if(S.spouse){
   const dc=(S.p==='mad'||S.p==='yan')?0.3:0.22;
   if(Math.random()<dc){
@@ -178,3 +184,26 @@ function pathTick(){S.pt2=(S.pt2||0)+1;if(S.pt2%20)return;
     else{S.money=(S.money||0)+(1)*200;say({p:"裕福な信者から大きな寄進があった。(金貨+1)"})}}}}}
 
 function allowanceTick(){S.alt=(S.alt||0)+1;if(S.alt%20)return;if(S.p&&S.pat){const base={mad:8,yan:3,sis:3,kind:4,inn:5,herbw:3,sage:4,schol:5,peddler:4,guard:3,priest:2,nun:1,dv:3,con:4,fro:3}[S.p]||3;const amt=base+Math.floor(S.pat.aff||0);S.money=(S.money||0)+(amt);if(Math.random()<.5)say({p:S.pat.name+"がお小遣いをくれた。(銅貨+"+amt+")"});return}if(S.spouse&&familyRole()==="supported"){const inc=spouseIncome();const amt=4+Math.floor(inc/2);S.money=(S.money||0)+(amt);if(inc>=7&&Math.random()<.15){S.money=(S.money||0)+(1)*20;say({p:spouseWord()+"がお小遣いと、こっそり銀貨をくれた。(銅貨+"+amt+"・銀貨+1)"})}else if(Math.random()<.5)say({p:spouseWord()+"がお小遣いをくれた。(銅貨+"+amt+")"})}}
+
+function yanSpouseTick(){
+ if(!S.spouse||!(S.spouse.traits||[]).includes("病的"))return;
+ S.yt=(S.yt||0)+1;if(S.yt%20)return;
+ const wife=S.spouse.sex==="f";
+ if(S.yanPurge!==S.spouse.name){S.yanPurge=S.spouse.name;const sw=wife?"妻":"夫";
+  if(S.servantP){say({p:sw+"の"+S.spouse.name+"が使用人の"+S.servantP.name+"を家から追い出した。「この家に余計な人間はいらない」"});S.servantP=null}
+  if(S.conc){say({p:sw+"の"+S.spouse.name+"が愛人の"+S.conc.name+"を家から追い出した。"});S.conc=null}
+  if(S.slaveList&&S.slaveList.length){S.slaveList.forEach(sl=>{S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,traits:sl.traits,job:"解放奴隷"})});S.slaveList=[];S.slaves=0;say({p:sw+"の"+S.spouse.name+"が奴隷たちを解放して家から追い出した。"})}}
+ if(wife){
+  if(S.servantP&&Math.random()<.4){say({p:"妻が使用人の"+S.servantP.name+"を追い出した。"});S.servantP=null}
+  if(S.slaveList&&S.slaveList.length&&Math.random()<.3){const sl=S.slaveList.shift();S.slaves=S.slaveList.length;S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,traits:sl.traits,job:"解放奴隷"});say({p:"妻が奴隷の"+sl.name+"を解放して追い出した。"})}
+  if(S.children&&S.children.length&&(S.edu||0)<12&&(S.money||0)>=40&&Math.random()<.4){S.money-=40;S.edu=(S.edu||0)+1;say({p:"妻が勝手に子どもを教育に通わせた。「この子のためなの」"})}
+ }else{
+  S.yanDom=(S.yanDom||0)+1;const lv=Math.min(3,1+Math.floor(S.yanDom/6));
+  if(Math.random()<.3)say({p:"夫の"+S.spouse.name+"が「子は多い方がいい」と迫ってくる。"});
+  if(S.firm&&Math.random()<.3){const r=Math.random();
+   if(r<.4){S.firm.skill=Math.round(((S.firm.skill||0)+0.1)*10)/10;say({p:"夫が事業に口を出した。珍しく、それが当たった。"})}
+   else if(r<.7&&(S.money||0)>=20){S.money-=20;say({p:"夫が勝手に事業の金を使い込んだ。支配は年々強くなっている。"})}
+   else say({p:"夫が従業員に指図して、現場が混乱した。"})}
+  if(lv>=3&&Math.random()<.2)say({p:"夫の支配はいまや家全体に及んでいる。誰も逆らえない。"});
+ }
+}

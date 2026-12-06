@@ -1,4 +1,4 @@
-const VERSION="0.0.1";
+const VERSION="0.0.2";
 let S=null;
 const $=id=>document.getElementById(id);
 const kn=w=>(S.v[w]||0)>=3;
