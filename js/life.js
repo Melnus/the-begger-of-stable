@@ -25,7 +25,7 @@ function childTick(){
    if(off){if(age>=14){ch.grum=(ch.grum||0)+1;if(ch.grum>=3){ch.grum=0;const ix=S.children.indexOf(ch);if(ix>0&&Math.random()<.4){S.children.splice(ix,1);S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:ch.name,sex:ch.sex,age:age,job:"家出人",traits:ch.traits,aff:1,pt:"kind"});say({p:ch.name+"が「働かせてもらえない家に用はない」と家を出た。"})}else say({p:ch.name+"が不満を漏らしている。「働きたいのに」"})}}}
    else if(age>=7&&age<14){if(Math.random()<.5)S.money+=(1)}
    else if(age>=14&&ch.role&&!ch.roleCd){
-    if(ch.role==="盗み"){if(Math.random()<.5){S.money+=(4);if(Math.random()<.2)say({p:ch.name+"がどこからか食べ物や小銭を盗んできた。"})}if(Math.random()<.12){if((S.money||0)>=(1)*20)S.money-=(1)*20;else S.c=Math.max(0,S.c-10);ch.roleCd=2;say({p:ch.name+"の盗みが見つかり、罰金を取られた。しばらくおとなしくしている。"})}}
+    if(ch.role==="盗み"){if(Math.random()<.5){S.money+=(4);if(Math.random()<.2)say({p:ch.name+"がどこからか食べ物や小銭を盗んできた。"})}if(Math.random()<.12){if((S.money||0)>=(1)*20)S.money-=(1)*20;else S.money=Math.max(0,(S.money||0)-10);ch.roleCd=2;say({p:ch.name+"の盗みが見つかり、罰金を取られた。しばらくおとなしくしている。"})}}
     else if(ch.role==="奉公")S.money+=(5);
     else if(ch.role==="職人見習い"){S.money+=(4);if(Math.random()<.2)S.study=(S.study||0)+1}
     else if(ch.role==="手縫い教室"){S.money+=(3);if(Math.random()<.35)S.money=(S.money||0)+(1)*20;if(Math.random()<.2){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.f+=1}}
@@ -140,7 +140,7 @@ function turn(){
  attract();
  if(S.doom>0){S.doom--;if(S.doom<=0)die()}
 }
-function aging(){S.ag=(S.ag||0)+1;if(S.ag>=45){S.ag=0;S.age++;S.year=(S.year||1)+1;if(S.year===1800&&S.slaveList&&S.slaveList.length){const freed=S.slaveList.slice();S.slaveList=[];S.slaves=0;freed.forEach(sl=>{S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,job:"解放奴隷",traits:sl.traits,aff:2,pt:"kind"})});say({p:"奴隷解放令が出た。あなたの奴隷たちは自由の身になり、恩義ある者は近くに残った。以後、人は金で買えない。"})}if(typeof eraEvent==='function')eraEvent(S.year);if(typeof evolveCulture==='function')evolveCulture();if(S.slaveList)for(const sl of S.slaveList.slice()){sl.age++;if(sl.age===18)slaveAdult(sl)}if(S.conc)S.conc.age=(S.conc.age||25)+1;if(S.spouse){S.spouse.age=(S.spouse.age||30)+1;if(S.spouse.age>60&&Math.random()<(S.spouse.age-60)*0.03){say({p:S.spouse.name+"が亡くなった。死別だ。残されたのは、あなたと子たち。"});S.spouse=null;S.st=clamp(S.st-20,0,maxSt())}}if(S.year>=2000){say({p:'――西暦2000年。あなたの家系はここまで続いた。今、末裔は'+S.city+'で暮らしている。【到達】'})}if(S.age>=(hasCombo('頑健な家系')?75:65))die()}}
+function aging(){S.ag=(S.ag||0)+1;if(S.ag>=45){S.ag=0;S.age++;S.year=(S.year||1)+1;if(S.year===1800&&S.slaveList&&S.slaveList.length){const freed=S.slaveList.slice();S.slaveList=[];S.slaves=0;freed.forEach(sl=>{S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:sl.name,sex:sl.sex,age:sl.age,job:"解放奴隷",traits:sl.traits,aff:2,pt:"kind"})});say({p:"奴隷解放令が出た。あなたの奴隷たちは自由の身になり、恩義ある者は近くに残った。以後、人は金で買えない。"})}if(typeof eraEvent==='function')eraEvent(S.year);if(typeof evolveCulture==='function')evolveCulture();if(S.slaveList)for(const sl of S.slaveList.slice()){sl.age++;if(sl.age===18)slaveAdult(sl)}if(S.conc)S.conc.age=(S.conc.age||25)+1;if(S.spouse){S.spouse.age=(S.spouse.age||30)+1;if(S.spouse.age>60&&Math.random()<(S.spouse.age-60)*0.03){say({p:S.spouse.name+"が亡くなった。死別だ。残されたのは、あなたと子たち。"});S.spouse=null;S.st=clamp(S.st-20,0,maxSt())}}if(S.year>=2000&&!S.y2k){S.y2k=1;say({p:'――西暦2000年。あなたの家系はここまで続いた。今、末裔は'+S.city+'で暮らしている。【到達】'})}if(S.age>=(hasCombo('頑健な家系')?75:65))die()}}
 function funeralOf(){
  if((S.office||0)>=4)return{t:'元老院の議決で、葬列はフォルムを通った。家名は街に刻まれ、市民が頭を垂れた。'};
  if((S.office||0)>=1)return{t:'官職者の葬式が営まれた。同僚と市民が見送った。'};
