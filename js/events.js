@@ -43,9 +43,9 @@ function eraEvent(year){
  if(!inZone(ev.z)){say({p:'――歴史('+year+'年):'+ev.n+'。遠い土地の話として、噂だけが届いた。'});return}
  say({p:'――歴史('+year+'年):'+ev.n+'。'+ev.t});
  if(ev.k==="news")return;
- if(ev.k==="boon"){S.c+=3;say({p:'世の動きが味方して、銅貨を少し拾う機会があった。'})}
- if(ev.k==="fire"){const loss=Math.floor(S.c*.5);S.c-=loss;S.st=clamp(S.st-15,0,maxSt());say({p:'火事で持ち物の多くを失った。(銅貨-'+loss+')'})}
- if(ev.k==="war"){S.st=clamp(S.st-12,0,maxSt());const loss=Math.floor(S.c*.3);S.c-=loss;if(Math.random()<.3)sick('深傷');say({p:'戦乱に巻き込まれた。(銅貨-'+loss+')'})}
+ if(ev.k==="boon"){S.money+=(3);say({p:'世の動きが味方して、銅貨を少し拾う機会があった。'})}
+ if(ev.k==="fire"){const loss=Math.floor((S.money||0)*.5);S.money-=(loss);S.st=clamp(S.st-15,0,maxSt());say({p:'火事で持ち物の多くを失った。(銅貨-'+loss+')'})}
+ if(ev.k==="war"){S.st=clamp(S.st-12,0,maxSt());const loss=Math.floor((S.money||0)*.3);S.money-=(loss);if(Math.random()<.3)sick('深傷');say({p:'戦乱に巻き込まれた。(銅貨-'+loss+')'})}
  if(ev.k==="plague"){if(Math.random()<.5)sick('重病');S.st=clamp(S.st-8,0,maxSt());say({p:'疫病の影が街を覆っている。'})}
- if(ev.k==="destroy"){const loss=S.c;S.c=0;S.st=clamp(S.st-25,0,maxSt());const from=S.city;S.city="ローマ";setLang("lat");S.dist=0;if(Math.random()<.4)sick('深傷');say({p:from+'にはもう住めない。すべてを失い、命からがらローマへ逃げた。'})}
+ if(ev.k==="destroy"){const loss=S.money||0;S.money=0;S.st=clamp(S.st-25,0,maxSt());const from=S.city;S.city="ローマ";setLang("lat");S.dist=0;if(Math.random()<.4)sick('深傷');say({p:from+'にはもう住めない。すべてを失い、命からがらローマへ逃げた。'})}
 }

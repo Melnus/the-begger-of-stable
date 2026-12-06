@@ -9,8 +9,8 @@ function has(id){return !!(S.bk&&S.bk.includes(id))}
 function nextBk(){return BK.find(b=>!has(b.id)&&!(S.un||[]).includes(b.id))}
 function mc(){return (has('herb')||S.job==='薬売り')?3:8}
 function freeT(){return ['kind','sis','nun','schol','sage','priest'].includes(S.p)}
-function canTeach(){return freeT()||((S.dist||0)>=2&&(S.sv||0)>=1)}
-function payT(){if(!freeT())S.sv--}
+function canTeach(){return freeT()||((S.dist||0)>=2&&(S.money||0)>=(1)*20)}
+function payT(){if(!freeT())S.money-=20}
 const REQ={mad:['e',4],yan:['f',4],nun:['a',4],priest:['a',4]};
 const LN4={e:'エロス(情愛)',f:'フィリア(友愛)',s:'ストルゲ(家族愛)',a:'アガペー(人類愛)'};
 const LOVE={'馬の世話を手伝う':['s',1],'市場で働く':['f',1],'通訳をする':['f',1],'人に質問する':['f',1],'世間話をする':['f',2],'子どもと遊ぶ':['s',2],'施しをする':['a',2],'笑いかける':['e',2]};
@@ -27,7 +27,7 @@ function unk(){const m={};LINES.slice(0,4+known()).forEach(L=>L.forEach(t=>{if(!
 const GOODS=[{n:"葡萄酒",base:8},{n:"オリーブ油",base:6},{n:"穀物",base:3},{n:"布",base:10},{n:"塩",base:5},{n:"香辛料",base:14}];
 function priceOf(city,g){let h=0;const s=city+g.n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return Math.max(1,Math.round(g.base*(0.6+(h%11)*0.1)))}
 function goodsCount(){if(!S.goods)return 0;return Object.values(S.goods).reduce((a,b)=>a+(b||0),0)}
-function pickTrip(i){const w=S.trip&&S.trip[i];if(!w)return;S.trip=null;if(!payCopper(5)){say({p:"旅費が足りない。"});mk();render();save();return}S.st=clamp(S.st-20,0,maxSt());S.away={city:w.n,lang:w.lang,home:S.city,homeLang:S.lang};setLang(w.lang);S.dist=0;if(Math.random()<.1){const lost=Math.min(S.c,5);S.c-=lost;say({p:"街道で盗賊に遭い、銅貨"+lost+"枚を奪われた。"})}say({p:w.n+"へ旅立った。家は"+S.city+"に残っている。市場の品は、家より安いものと高いものがある。"});mk();render();save()}
+function pickTrip(i){const w=S.trip&&S.trip[i];if(!w)return;S.trip=null;if(!payCopper(5)){say({p:"旅費が足りない。"});mk();render();save();return}S.st=clamp(S.st-20,0,maxSt());S.away={city:w.n,lang:w.lang,home:S.city,homeLang:S.lang};setLang(w.lang);S.dist=0;if(Math.random()<.1){const lost=Math.min(S.c,5);S.money-=(lost);say({p:"街道で盗賊に遭い、銅貨"+lost+"枚を奪われた。"})}say({p:w.n+"へ旅立った。家は"+S.city+"に残っている。市場の品は、家より安いものと高いものがある。"});mk();render();save()}
 function cancelTrip(){S.trip=null;mk();render();save()}
 function buyGood(i){const g=GOODS[i];if(!S.away||!g)return;if(goodsCount()>=20){say({p:"荷物がいっぱいだ。(20まで)"});render();save();return}const p=priceOf(S.away.city,g);if(!payCopper(p)){say({p:"金が足りない。"});render();save();return}S.goods=S.goods||{};S.goods[g.n]=(S.goods[g.n]||0)+1;S.goodsCost=(S.goodsCost||0)+p;say({p:g.n+"を銅貨"+p+"枚で買った。(家の街なら"+priceOf(S.away.home,g)+"枚)"});mk();render();save()}
 function goHome(){if(!S.away)return;const back=S.away;S.away=null;S.st=clamp(S.st-10,0,maxSt());setLang(back.homeLang);S.dist=0;if(goodsCount()>0&&Math.random()<.1){const ks=Object.keys(S.goods).filter(k=>S.goods[k]>0);const k=ks[Math.floor(Math.random()*ks.length)];S.goods[k]--;say({p:"帰り道、盗賊に"+k+"を1つ奪われた。"})}say({p:back.home+"へ帰ってきた。"+(goodsCount()>0?"荷物は「家で荷を売る」で現金化できる。":"手ぶらの帰宅だ。")});mk();render();save()}

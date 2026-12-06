@@ -4,18 +4,18 @@ const SPINCOME={sis:3,mad:10,yan:0,kind:4,dv:2,con:4,fro:3,inn:5,herbw:4,nun:1,s
 const ROLE_L={supported:"あなたを養ってくれている",both:"共働き",provider:"あなたが養っている"};
 function spouseIncome(){if(!S.spouse)return 0;return SPINCOME[S.spouse.pt]!==undefined?SPINCOME[S.spouse.pt]:2}
 function familyRole(){if(!S.spouse)return null;const inc=spouseIncome();if(inc===0)return"provider";const pow=Math.floor(iq()/6)+(S.dist||0)*2+homeRank();if(inc>=7&&pow<=inc)return"supported";if(pow>=inc+4)return"provider";return"both"}
-function familyTick(){if(!S.spouse)return;S.ft=(S.ft||0)+1;if(S.ft%20)return;const r=familyRole();if(r==="supported"){S.c+=2;S.hu=clamp(S.hu+6,0,100);if(Math.random()<.25)say({p:"配偶者が家計を支えてくれている。"})}else if(r==="both"){S.c+=1;S.hu=clamp(S.hu+4,0,100)}else{if(S.c>=1){S.c-=1;S.hu=clamp(S.hu+8,0,100);if(Math.random()<.25)say({p:"稼いだ金で配偶者を養っている。家には温かい食事がある。"})}else{S.hu=clamp(S.hu-2,0,100);if(Math.random()<.2)say({p:"稼ぎが足りず、食卓が寂しい。"})}}}
+function familyTick(){if(!S.spouse)return;S.ft=(S.ft||0)+1;if(S.ft%20)return;const r=familyRole();if(r==="supported"){S.money+=(2);S.hu=clamp(S.hu+6,0,100);if(Math.random()<.25)say({p:"配偶者が家計を支えてくれている。"})}else if(r==="both"){S.money+=(1);S.hu=clamp(S.hu+4,0,100)}else{if((S.money||0)>=(1)){S.money-=(1);S.hu=clamp(S.hu+8,0,100);if(Math.random()<.25)say({p:"稼いだ金で配偶者を養っている。家には温かい食事がある。"})}else{S.hu=clamp(S.hu-2,0,100);if(Math.random()<.2)say({p:"稼ぎが足りず、食卓が寂しい。"})}}}
 function layerOf(){if(S.dep)return t("上層")+" ― "+S.dep.name+t("を養っている");if(S.spouse)return t("中層")+" ― "+S.spouse.name+t("と暮らしている");if(S.conc)return t("中層")+" ― "+S.conc.name+t("と暮らしている");if(S.p)return t("下層")+" ― "+(S.pat?S.pat.name:"")+t("に頼っている");return t("無層")+" ― "+t("一人で生きている")}
 function childTick(){
  S.ct=(S.ct||0)+1;if(S.ct%20)return;
  {const nk=S.children?S.children.length:0;const extra=Math.max(0,nk-3);
-  if(extra>0){if(S.c>=extra)S.c-=extra;else if((S.sv||0)>=1)S.sv-=1;
+  if(extra>0){if((S.money||0)>=(extra))S.money-=(extra);else if((S.money||0)>=(1)*20)S.money-=(1)*20;
    else{S.hu=clamp(S.hu-6,0,100);if(Math.random()<.3)say({p:"子の数が多く、食わせる金が足りない。腹を空かせた子たちが泣いている。"});
     if(nk>4){const ix=S.children.findIndex(c2=>(S.year-c2.bornYear)>=14);if(ix>0){const lv=S.children.splice(ix,1)[0];S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:lv.name,sex:lv.sex,age:S.year-lv.bornYear,job:"独立した子",traits:lv.traits,aff:1,pt:"kind"});say({p:lv.name+"は食うために家を出た。口減らしだ。"})}}}}
   const cap=[2,4,6,8,14][homeRank()]||2;const souls=1+nk+(S.slaveList?S.slaveList.length:0)+(S.dep?1:0)+(S.conc?1:0)+(S.spouse?1:0);
   if(souls>cap){S.st=clamp(S.st-1,0,maxSt());if(Math.random()<.15)say({p:"家が人で溢れている。寝場所も足りない。(この住まいの定員 "+cap+")"})}
   const ret=(S.people?S.people.length:0)+(S.raised?S.raised.length:0);
-  if(ret>6){const cost=ret-6;if(S.c>=cost)S.c-=cost;else if(S.people&&S.people.length){let li=0;S.people.forEach((pp,i2)=>{if((pp.aff||0)<=(S.people[li].aff||0))li=i2});const gone=S.people.splice(li,1)[0];if((S.sel||0)>=S.people.length)S.sel=0;S.rsel=null;say({p:"世話が回らず、"+gone.name+"が離れていった。人を侍らせるには金がかかる。"})}}
+  if(ret>6){const cost=ret-6;if((S.money||0)>=(cost))S.money-=(cost);else if(S.people&&S.people.length){let li=0;S.people.forEach((pp,i2)=>{if((pp.aff||0)<=(S.people[li].aff||0))li=i2});const gone=S.people.splice(li,1)[0];if((S.sel||0)>=S.people.length)S.sel=0;S.rsel=null;say({p:"世話が回らず、"+gone.name+"が離れていった。人を侍らせるには金がかかる。"})}}
  }
  if(S.children){const g=gradeOf();const off=S.childLabor===false;
   for(const ch of S.children.slice()){const age=S.year-ch.bornYear;if(ch.sex===undefined)ch.sex="m";
@@ -23,14 +23,14 @@ function childTick(){
    if(age>=14&&!ch.role){ch.role=(g==="E"||g==="D")?"盗み":g==="C"?"奉公":g==="B"?"職人見習い":(ch.sex==="f"?"手縫い教室":"商売見習い");say({p:ch.name+"は"+ch.role+"を始めた。(家のグレードは"+g+")"})}
    if(age>=18&&!ch.adult){ch.adult=1;if(ch.sex==="f"&&(g==="C"||g==="D"||g==="E")){ch.role="主婦";say({p:ch.name+"は主婦として家を回すようになった。仕送りと家事で家を支えている。"})}else say({p:ch.name+"は成人した。"+(ch.role||"")+"を続けている。"})}
    if(off){if(age>=14){ch.grum=(ch.grum||0)+1;if(ch.grum>=3){ch.grum=0;const ix=S.children.indexOf(ch);if(ix>0&&Math.random()<.4){S.children.splice(ix,1);S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:ch.name,sex:ch.sex,age:age,job:"家出人",traits:ch.traits,aff:1,pt:"kind"});say({p:ch.name+"が「働かせてもらえない家に用はない」と家を出た。"})}else say({p:ch.name+"が不満を漏らしている。「働きたいのに」"})}}}
-   else if(age>=7&&age<14){if(Math.random()<.5)S.c+=1}
+   else if(age>=7&&age<14){if(Math.random()<.5)S.money+=(1)}
    else if(age>=14&&ch.role&&!ch.roleCd){
-    if(ch.role==="盗み"){if(Math.random()<.5){S.c+=4;if(Math.random()<.2)say({p:ch.name+"がどこからか食べ物や小銭を盗んできた。"})}if(Math.random()<.12){if((S.sv||0)>=1)S.sv-=1;else S.c=Math.max(0,S.c-10);ch.roleCd=2;say({p:ch.name+"の盗みが見つかり、罰金を取られた。しばらくおとなしくしている。"})}}
-    else if(ch.role==="奉公")S.c+=5;
-    else if(ch.role==="職人見習い"){S.c+=4;if(Math.random()<.2)S.study=(S.study||0)+1}
-    else if(ch.role==="手縫い教室"){S.c+=3;if(Math.random()<.35)S.sv=(S.sv||0)+1;if(Math.random()<.2){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.f+=1}}
-    else if(ch.role==="商売見習い"){S.c+=6;if(Math.random()<.25)S.sv=(S.sv||0)+1}
-    else if(ch.role==="主婦"){S.hu=clamp(S.hu+4,0,100);S.c+=1}
+    if(ch.role==="盗み"){if(Math.random()<.5){S.money+=(4);if(Math.random()<.2)say({p:ch.name+"がどこからか食べ物や小銭を盗んできた。"})}if(Math.random()<.12){if((S.money||0)>=(1)*20)S.money-=(1)*20;else S.c=Math.max(0,S.c-10);ch.roleCd=2;say({p:ch.name+"の盗みが見つかり、罰金を取られた。しばらくおとなしくしている。"})}}
+    else if(ch.role==="奉公")S.money+=(5);
+    else if(ch.role==="職人見習い"){S.money+=(4);if(Math.random()<.2)S.study=(S.study||0)+1}
+    else if(ch.role==="手縫い教室"){S.money+=(3);if(Math.random()<.35)S.money=(S.money||0)+(1)*20;if(Math.random()<.2){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.f+=1}}
+    else if(ch.role==="商売見習い"){S.money+=(6);if(Math.random()<.25)S.money=(S.money||0)+(1)*20}
+    else if(ch.role==="主婦"){S.hu=clamp(S.hu+4,0,100);S.money+=(1)}
    }
    if(age>=20&&!off&&!ch.adopted){const ix2=S.children.indexOf(ch);if(ix2>0&&Math.random()<.08){S.children.splice(ix2,1);S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:ch.name,sex:ch.sex,age:age,job:ch.role==="手縫い教室"?"教室の主宰":ch.role==="主婦"?"主婦":"独立した子",traits:ch.traits,aff:2,pt:"kind"});say({p:ch.name+"が独立して家を出た。育てた子が、一人前になっていく。"})}}
    if(ch.roleCd)ch.roleCd--;
@@ -44,23 +44,23 @@ function concRisk(nm){if(S.spouse&&Math.random()<.4){S.anger=(S.anger||0)+2;cons
 function wealthTick(){S.wt=(S.wt||0)+1;if(S.wt%20)return;
  {const NF2=[10,20,35,55,80];const o2=S.office||0;if(o2<5&&(S.fame||0)>=NF2[o2]&&S.fh!==o2){S.fh=o2;say({p:"名声が"+offices()[o2+1]+"に届くほどになった。「場所」のコマンド『元老院の階段を上る』から官職を求められる。"})}}
 
- if(S.land){S.c+=S.land*6;if(S.land>=2&&Math.random()<.15)S.sv=(S.sv||0)+1;if(Math.random()<.02){S.land--;say({p:"戦火と荒天で、土地を1区画失った。"})}}
- if(S.rent){let ri=0;for(let i=0;i<S.rent;i++){if(Math.random()<.08)continue;ri++}S.sv=(S.sv||0)+ri;if(Math.random()<.03){S.rent--;say({p:"賃貸物件が火事で焼けた。残ったのは焼け跡だけだ。"})}}
- if(S.loans&&S.loans.length){for(const ln of S.loans.slice()){ln.t--;if(ln.t<=0){S.loans.splice(S.loans.indexOf(ln),1);const r=Math.random();if(ln.gd){if(r<.55){S.gd=(S.gd||0)+4;say({p:ln.name+"が大口の借金を利子つきで返した。金貨4枚。"})}else if(r<.8){S.gd=(S.gd||0)+3;say({p:ln.name+"は元本だけ返した。金貨3枚。"})}else say({p:ln.name+"は大口の借金を踏み倒した。金貨3枚が消えた。"})}else if(r<.6){S.sv=(S.sv||0)+4;say({p:ln.name+"が借金を利子つきで返した。銀貨4枚。"})}else if(r<.85){S.sv=(S.sv||0)+1;say({p:ln.name+"は借金の一部だけ返した。銀貨1枚。"})}else say({p:ln.name+"は借金を踏み倒して街を出た。貸した金は戻らない。"})}}}
- if(S.trade){S.trade.t--;if(S.trade.t<=0){S.trade=null;const tr=Math.random();if(tr<.55){S.gd=(S.gd||0)+1;say({p:"交易船が戻った。積み荷が高く売れ、金貨1枚の儲け。"})}else if(tr<.8){S.sv=(S.sv||0)+8;say({p:"交易船が戻った。儲けは銀貨8枚。"})}else say({p:"交易船が沈んだ。積み荷もろとも全損だ。"})}}
- if(S.tax){const T=S.tax;T.t--;const take=3+Math.floor(Math.random()*4);S.sv=(S.sv||0)+take;T.heat=(T.heat||0)+Math.random()*2;
-  if(Math.random()<.06+T.heat*.02){S.tax=null;if(Math.random()<.5){if((S.gd||0)>=1)S.gd-=1;say({p:"徴税請負に帝国の査察が入った。過剰な取り立てが咎められ、罰金と契約没収。保証金も戻らない。"})}else{S.st=clamp(S.st-10,0,maxSt());say({p:"重い徴税に属州民が暴動を起こした。契約は破棄され、あなたも石を投げられた。"})}}
-  else if(T.t<=0){S.tax=null;const tb=T.heat<4?1:0;S.gd=(S.gd||0)+3+tb;say({p:"徴税請負の任期が終わった。保証金の一部が戻り、差し引き儲けが出た。"+(tb?"穏当な徴税が評価され、報奨の金貨1枚。":"")})}}
- if(S.villa){const staff=((S.slaveList&&S.slaveList.length)||S.servant)?1:0;const mgr=S.biz?1.5:1;const vsv=Math.max(1,Math.round((3+S.villa*2)*mgr*(staff?1:.5)));S.sv=(S.sv||0)+vsv;S.c+=10*S.villa;if(Math.random()<.25)S.sv=(S.sv||0)+2;
- if(S.villa>=2&&Math.random()<.08){S.gd=(S.gd||0)+1;say({p:"荘園の葡萄酒と油が遠方へ売れ、金貨で支払われた。"})}if(Math.random()<.02&&S.villa>1){S.villa--;say({p:"荘園で奴隷の反乱と火事があり、施設を一部失った。(荘園 "+S.villa+")"})}
- else if(Math.random()<.03){S.sv=Math.max(0,(S.sv||0)-3);say({p:"荘園は不作だった。蓄えから補填した。"})}}
- if(S.office){S.sv=(S.sv||0)+S.office*2;if(S.office>=2)S.sv=(S.sv||0)+Math.min(4,1+Math.floor((S.fame||0)/20));if(S.office>=3&&Math.random()<.03){S.fame=Math.max(0,(S.fame||0)-3);say({p:"収賄の噂が立ち、名声が傷ついた。"})}}
-if(S.servant){S.hu=clamp(S.hu+6,0,100);if(Math.random()<.2)say({p:"使用人が食事を用意してくれた。"})}if(S.slaveList&&S.slaveList.length){const keep=[];for(const sl of S.slaveList){if(Math.random()<.05){say({p:"奴隷の"+sl.name+"が逃げた。追う手立てもない。"})} else if(Math.random()<.03&&(S.sv||0)>=1){S.sv-=1;say({p:"奴隷の"+sl.name+"が銀貨を持って逃げた。"})} else{keep.push(sl);S.c+=(sl.age<14?1:sl.age<18?3:5);S.hu=clamp(S.hu-1,0,100);if(sl.traits.includes("努力家")&&Math.random()<.3)S.c+=2;if(sl.traits.includes("家庭的"))S.hu=clamp(S.hu+3,0,100)}}S.slaveList=keep;S.slaves=keep.length}
- if(S.venture){const V=S.venture;V.t--;if(V.t<=0){S.venture=null;const g=V.traits.filter(x=>["商才","努力家","倹約家","正直"].includes(x)).length;const b=V.traits.filter(x=>["浪費家","狡猾","短気","酒好き"].includes(x)).length;if(b>g&&Math.random()<.55){const ix=(S.people||[]).findIndex(pp=>pp.name===V.name);if(ix>=0){S.people.splice(ix,1);if((S.sel||0)>=S.people.length)S.sel=0}say({p:"事業の金を持って、"+V.name+"が夜逃げした。残ったのは貸し棚と借用書だけだった。"})}else if(Math.random()<.45+.15*(g-b)){const gain=5+Math.floor(Math.random()*5);S.sv=(S.sv||0)+gain;say({p:V.name+"との事業が当たった。銀貨"+gain+"枚の儲けが入った。"})}else{S.sv=(S.sv||0)+2;say({p:V.name+"との事業は、とんとんに終わった。銀貨2枚だけ戻ってきた。"})}}}
- if(S.firm){const F=S.firm,FT=FIRMS[F.type];const wages=Math.ceil(F.emp/2);if((S.sv||0)>=wages){S.sv-=wages;let inc=FT.sv*F.lv*(1+0.4*F.emp+(F.skill||0));if(F.type===0&&S.villa)inc*=1.5;S.sv+=Math.round(inc);if(FT.c)S.c+=Math.round(FT.c*F.lv*(F.type===4&&(S.land||0)>=2?1.5:1));if(F.type===3&&Math.random()<.1)S.fame=(S.fame||0)+1}else{F.emp=Math.max(0,F.emp-1);F.skill=Math.max(0,(F.skill||0)-0.2);say({p:"賃金が払えず、従業員が一人辞めた。事業は人と金で回っている。"})}}
- if(S.biz){let bg=0;for(let i=0;i<S.biz;i++)if(Math.random()<.3)bg++;if(bg){S.sv=(S.sv||0)+bg;if(Math.random()<.3)say({p:"育てた事業家たちから、銀貨"+bg+"枚の分け前があった。"})}}
- if(S.invest){let gain=0;for(let i=0;i<S.invest;i++)if(Math.random()<.35)gain++;if(gain){S.sv=(S.sv||0)+gain;if(Math.random()<.3)say({p:"投資した商売から、銀貨"+gain+"枚の配当があった。"})}if(Math.random()<.08){S.invest--;say({p:"投資先の商売が傾き、出資を1口失った。"})}}}
-function depTick(){if(!S.dep)return;S.dt=(S.dt||0)+1;if(S.dt%20)return;if(S.c>=1){S.c-=1;S.hu=clamp(S.hu+4,0,100);const tr=S.dep.traits||[];if(tr.includes("努力家")||tr.includes("商才")||tr.includes("家庭的"))S.c+=2;else if(Math.random()<.3)S.c+=1}else if(Math.random()<.15){say({p:"養いきれず、"+S.dep.name+"は出ていった。"});S.dep=null}}
+ if(S.land){S.money+=(S.land*6);if(S.land>=2&&Math.random()<.15)S.money=(S.money||0)+(1)*20;if(Math.random()<.02){S.land--;say({p:"戦火と荒天で、土地を1区画失った。"})}}
+ if(S.rent){let ri=0;for(let i=0;i<S.rent;i++){if(Math.random()<.08)continue;ri++}S.money=(S.money||0)+(ri)*20;if(Math.random()<.03){S.rent--;say({p:"賃貸物件が火事で焼けた。残ったのは焼け跡だけだ。"})}}
+ if(S.loans&&S.loans.length){for(const ln of S.loans.slice()){ln.t--;if(ln.t<=0){S.loans.splice(S.loans.indexOf(ln),1);const r=Math.random();if(ln.gd){if(r<.55){S.money=(S.money||0)+(4)*200;say({p:ln.name+"が大口の借金を利子つきで返した。金貨4枚。"})}else if(r<.8){S.money=(S.money||0)+(3)*200;say({p:ln.name+"は元本だけ返した。金貨3枚。"})}else say({p:ln.name+"は大口の借金を踏み倒した。金貨3枚が消えた。"})}else if(r<.6){S.money=(S.money||0)+(4)*20;say({p:ln.name+"が借金を利子つきで返した。銀貨4枚。"})}else if(r<.85){S.money=(S.money||0)+(1)*20;say({p:ln.name+"は借金の一部だけ返した。銀貨1枚。"})}else say({p:ln.name+"は借金を踏み倒して街を出た。貸した金は戻らない。"})}}}
+ if(S.trade){S.trade.t--;if(S.trade.t<=0){S.trade=null;const tr=Math.random();if(tr<.55){S.money=(S.money||0)+(1)*200;say({p:"交易船が戻った。積み荷が高く売れ、金貨1枚の儲け。"})}else if(tr<.8){S.money=(S.money||0)+(8)*20;say({p:"交易船が戻った。儲けは銀貨8枚。"})}else say({p:"交易船が沈んだ。積み荷もろとも全損だ。"})}}
+ if(S.tax){const T=S.tax;T.t--;const take=3+Math.floor(Math.random()*4);S.money=(S.money||0)+(take)*20;T.heat=(T.heat||0)+Math.random()*2;
+  if(Math.random()<.06+T.heat*.02){S.tax=null;if(Math.random()<.5){if((S.money||0)>=(1)*200)S.money-=(1)*200;say({p:"徴税請負に帝国の査察が入った。過剰な取り立てが咎められ、罰金と契約没収。保証金も戻らない。"})}else{S.st=clamp(S.st-10,0,maxSt());say({p:"重い徴税に属州民が暴動を起こした。契約は破棄され、あなたも石を投げられた。"})}}
+  else if(T.t<=0){S.tax=null;const tb=T.heat<4?1:0;S.money=(S.money||0)+(3+tb)*200;say({p:"徴税請負の任期が終わった。保証金の一部が戻り、差し引き儲けが出た。"+(tb?"穏当な徴税が評価され、報奨の金貨1枚。":"")})}}
+ if(S.villa){const staff=((S.slaveList&&S.slaveList.length)||S.servant)?1:0;const mgr=S.biz?1.5:1;const vsv=Math.max(1,Math.round((3+S.villa*2)*mgr*(staff?1:.5)));S.money=(S.money||0)+(vsv)*20;S.money+=(10*S.villa);if(Math.random()<.25)S.money=(S.money||0)+(2)*20;
+ if(S.villa>=2&&Math.random()<.08){S.money=(S.money||0)+(1)*200;say({p:"荘園の葡萄酒と油が遠方へ売れ、金貨で支払われた。"})}if(Math.random()<.02&&S.villa>1){S.villa--;say({p:"荘園で奴隷の反乱と火事があり、施設を一部失った。(荘園 "+S.villa+")"})}
+ else if(Math.random()<.03){S.money=Math.max(0,(S.money||0)-60);say({p:"荘園は不作だった。蓄えから補填した。"})}}
+ if(S.office){S.money=(S.money||0)+(S.office*2)*20;if(S.office>=2)S.money=(S.money||0)+(Math.min(4,1+Math.floor((S.fame||0)/20)))*20;if(S.office>=3&&Math.random()<.03){S.fame=Math.max(0,(S.fame||0)-3);say({p:"収賄の噂が立ち、名声が傷ついた。"})}}
+if(S.servant){S.hu=clamp(S.hu+6,0,100);if(Math.random()<.2)say({p:"使用人が食事を用意してくれた。"})}if(S.slaveList&&S.slaveList.length){const keep=[];for(const sl of S.slaveList){if(Math.random()<.05){say({p:"奴隷の"+sl.name+"が逃げた。追う手立てもない。"})} else if(Math.random()<.03&&(S.money||0)>=(1)*20){S.money-=(1)*20;say({p:"奴隷の"+sl.name+"が銀貨を持って逃げた。"})} else{keep.push(sl);S.money+=((sl.age<14?1:sl.age<18?3:5));S.hu=clamp(S.hu-1,0,100);if(sl.traits.includes("努力家")&&Math.random()<.3)S.money+=(2);if(sl.traits.includes("家庭的"))S.hu=clamp(S.hu+3,0,100)}}S.slaveList=keep;S.slaves=keep.length}
+ if(S.venture){const V=S.venture;V.t--;if(V.t<=0){S.venture=null;const g=V.traits.filter(x=>["商才","努力家","倹約家","正直"].includes(x)).length;const b=V.traits.filter(x=>["浪費家","狡猾","短気","酒好き"].includes(x)).length;if(b>g&&Math.random()<.55){const ix=(S.people||[]).findIndex(pp=>pp.name===V.name);if(ix>=0){S.people.splice(ix,1);if((S.sel||0)>=S.people.length)S.sel=0}say({p:"事業の金を持って、"+V.name+"が夜逃げした。残ったのは貸し棚と借用書だけだった。"})}else if(Math.random()<.45+.15*(g-b)){const gain=5+Math.floor(Math.random()*5);S.money=(S.money||0)+(gain)*20;say({p:V.name+"との事業が当たった。銀貨"+gain+"枚の儲けが入った。"})}else{S.money=(S.money||0)+(2)*20;say({p:V.name+"との事業は、とんとんに終わった。銀貨2枚だけ戻ってきた。"})}}}
+ if(S.firm){const F=S.firm,FT=FIRMS[F.type];const wages=Math.ceil(F.emp/2);if((S.money||0)>=(wages)*20){S.money-=(wages)*20;let inc=FT.sv*F.lv*(1+0.4*F.emp+(F.skill||0));if(F.type===0&&S.villa)inc*=1.5;S.money+=(Math.round(inc))*20;if(FT.c)S.money+=(Math.round(FT.c*F.lv*(F.type===4&&(S.land||0)>=2?1.5:1)));if(F.type===3&&Math.random()<.1)S.fame=(S.fame||0)+1}else{F.emp=Math.max(0,F.emp-1);F.skill=Math.max(0,(F.skill||0)-0.2);say({p:"賃金が払えず、従業員が一人辞めた。事業は人と金で回っている。"})}}
+ if(S.biz){let bg=0;for(let i=0;i<S.biz;i++)if(Math.random()<.3)bg++;if(bg){S.money=(S.money||0)+(bg)*20;if(Math.random()<.3)say({p:"育てた事業家たちから、銀貨"+bg+"枚の分け前があった。"})}}
+ if(S.invest){let gain=0;for(let i=0;i<S.invest;i++)if(Math.random()<.35)gain++;if(gain){S.money=(S.money||0)+(gain)*20;if(Math.random()<.3)say({p:"投資した商売から、銀貨"+gain+"枚の配当があった。"})}if(Math.random()<.08){S.invest--;say({p:"投資先の商売が傾き、出資を1口失った。"})}}}
+function depTick(){if(!S.dep)return;S.dt=(S.dt||0)+1;if(S.dt%20)return;if((S.money||0)>=(1)){S.money-=(1);S.hu=clamp(S.hu+4,0,100);const tr=S.dep.traits||[];if(tr.includes("努力家")||tr.includes("商才")||tr.includes("家庭的"))S.money+=(2);else if(Math.random()<.3)S.money+=(1)}else if(Math.random()<.15){say({p:"養いきれず、"+S.dep.name+"は出ていった。"});S.dep=null}}
 function slaveAdult(sl){
  const good=(sl.care||0)>=4&&(sl.traits.includes("商才")||sl.traits.includes("努力家")||Math.random()<.3);
  if(good){S.slaveList=S.slaveList.filter(x=>x!==sl);S.slaves=S.slaveList.length;S.biz=(S.biz||0)+1;
@@ -147,7 +147,7 @@ function funeralOf(){
  if(S.villa||S.order||S.cult||S.firm||(S.land||0)>=2)return{t:'立派な墓が建てられ、葬列には家中の者と知己が連なった。'};
  if(S.spouse||(S.children&&S.children.length)||S.home==='own'||S.home==='big')return{t:'家族に看取られ、温かな葬式で送られた。'};
  if(S.p&&FUN[S.p])return FUN[S.p];
- if((S.sv||0)+(S.gd||0)*10>=5)return{t:'蓄えで小さな墓が用意され、知人が送ってくれた。'};
+ if((S.money||0)>=100)return{t:'蓄えで小さな墓が用意され、知人が送ってくれた。'};
  return FUN.beg}
 function die(){const F=funeralOf();if(S.children&&S.children.length)nextGen('【葬式】'+F.t+' 子が跡を継いだ。');else lineageEnd('【葬式】'+F.t+' しかし跡継ぎはいなかった。')}
 function reborn(leg,msg){
@@ -159,22 +159,22 @@ function reborn(leg,msg){
 }
 
 const ARMY_RANKS=["兵士","伍長","百人隊長","軍事護民官","軍団長"];
-function armyTick(){if(S.army==null)return;S.at=(S.at||0)+1;if(S.at%20)return;const r=S.army;S.sv=(S.sv||0)+(r+1)*2;
- if(Math.random()<.05){if(Math.random()<.5){S.sv=(S.sv||0)+3;say({p:"戦闘で手柄を立て、戦利品の分け前にあずかった。"})}else{sick("深傷");say({p:"戦闘で傷を負った。軍医に縫ってもらったが、深傷だ。"})}}
+function armyTick(){if(S.army==null)return;S.at=(S.at||0)+1;if(S.at%20)return;const r=S.army;S.money=(S.money||0)+((r+1)*2)*20;
+ if(Math.random()<.05){if(Math.random()<.5){S.money=(S.money||0)+(3)*20;say({p:"戦闘で手柄を立て、戦利品の分け前にあずかった。"})}else{sick("深傷");say({p:"戦闘で傷を負った。軍医に縫ってもらったが、深傷だ。"})}}
  if(!S.armyPromo&&r<4&&Math.random()<.15){S.armyPromo=true;say({p:"軍で昇進の打診が来た。対面パネルで、どう出るか選べる。"})}}
 function promoSafe(){if(!S.armyPromo)return;S.armyPromo=false;S.army++;S.fame=(S.fame||0)+1;say({p:"堅実な務めが認められ、"+ARMY_RANKS[S.army]+"に昇進した。"});mk();render();save()}
-function promoRisk(){if(!S.armyPromo)return;S.armyPromo=false;if(Math.random()<.5){S.army++;S.fame=(S.fame||0)+4;S.gd=(S.gd||0)+1;say({p:"危険な任務で大きな手柄を立て、"+ARMY_RANKS[S.army]+"に昇進した。戦利品の金貨も手に入れた。"})}else{sick("深傷");S.st=clamp(S.st-20,0,maxSt());say({p:"危険な任務で深傷を負い、昇進は見送られた。"})}mk();render();save()}
+function promoRisk(){if(!S.armyPromo)return;S.armyPromo=false;if(Math.random()<.5){S.army++;S.fame=(S.fame||0)+4;S.money=(S.money||0)+(1)*200;say({p:"危険な任務で大きな手柄を立て、"+ARMY_RANKS[S.army]+"に昇進した。戦利品の金貨も手に入れた。"})}else{sick("深傷");S.st=clamp(S.st-20,0,maxSt());say({p:"危険な任務で深傷を負い、昇進は見送られた。"})}mk();render();save()}
 function cultCap(){const C=S.cult;return C?C.lv*20+(C.branches||0)*30:0}
 function pathTick(){S.pt2=(S.pt2||0)+1;if(S.pt2%20)return;
- if(S.order){S.sv=(S.sv||0)+S.order.lv*2+Math.floor(S.order.knights/2);if(Math.random()<.1)S.fame=(S.fame||0)+1}
- if(S.cult){const C=S.cult;S.c+=C.followers;if(Math.random()<.3)S.sv=(S.sv||0)+1;if(C.followers<cultCap()&&Math.random()<.2)C.followers++;if(Math.random()<.1){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.a+=1}
-  if(C.church){S.sv=(S.sv||0)+(C.branches||0)+Math.floor(C.followers/20);
+ if(S.order){S.money=(S.money||0)+(S.order.lv*2+Math.floor(S.order.knights/2))*20;if(Math.random()<.1)S.fame=(S.fame||0)+1}
+ if(S.cult){const C=S.cult;S.money+=(C.followers);if(Math.random()<.3)S.money=(S.money||0)+(1)*20;if(C.followers<cultCap()&&Math.random()<.2)C.followers++;if(Math.random()<.1){S.L=S.L||{e:0,f:0,s:0,a:0};S.L.a+=1}
+  if(C.church){S.money=(S.money||0)+((C.branches||0)+Math.floor(C.followers/20))*20;
    const gp=.03+(C.priests||0)*.012+(C.branches||0)*.008;
    if(Math.random()<gp){const r=Math.random();
     if(r<.4&&(S.land||0)<5){S.land=(S.land||0)+1;say({p:"信者の寄進で、"+templeWord()+"に土地が寄せられた。(土地×"+S.land+")"})}
     else if(r<.65&&(S.rent||0)<3){S.rent=(S.rent||0)+1;say({p:"寄進で貸家が"+templeWord()+"のものになった。(賃貸×"+S.rent+")"})}
     else if(r<.85&&S.firm&&S.firm.lv<10){S.firm.lv++;say({p:templeWord()+"の寄進が事業に回り、規模が大きくなった。(事業Lv"+S.firm.lv+")"})}
     else if(!S.firm&&(C.branches||0)>=2){S.firm={type:3,lv:1,emp:0,skill:0};say({p:templeWord()+"が巡礼者のための宿屋を始めた。事業がひとつ増えた。"})}
-    else{S.gd=(S.gd||0)+1;say({p:"裕福な信者から大きな寄進があった。(金貨+1)"})}}}}}
+    else{S.money=(S.money||0)+(1)*200;say({p:"裕福な信者から大きな寄進があった。(金貨+1)"})}}}}}
 
-function allowanceTick(){S.alt=(S.alt||0)+1;if(S.alt%20)return;if(S.p&&S.pat){const base={mad:8,yan:3,sis:3,kind:4,inn:5,herbw:3,sage:4,schol:5,peddler:4,guard:3,priest:2,nun:1,dv:3,con:4,fro:3}[S.p]||3;const amt=base+Math.floor(S.pat.aff||0);S.c=(S.c||0)+amt;if(Math.random()<.5)say({p:S.pat.name+"がお小遣いをくれた。(銅貨+"+amt+")"});return}if(S.spouse&&familyRole()==="supported"){const inc=spouseIncome();const amt=4+Math.floor(inc/2);S.c=(S.c||0)+amt;if(inc>=7&&Math.random()<.15){S.sv=(S.sv||0)+1;say({p:spouseWord()+"がお小遣いと、こっそり銀貨をくれた。(銅貨+"+amt+"・銀貨+1)"})}else if(Math.random()<.5)say({p:spouseWord()+"がお小遣いをくれた。(銅貨+"+amt+")"})}}
+function allowanceTick(){S.alt=(S.alt||0)+1;if(S.alt%20)return;if(S.p&&S.pat){const base={mad:8,yan:3,sis:3,kind:4,inn:5,herbw:3,sage:4,schol:5,peddler:4,guard:3,priest:2,nun:1,dv:3,con:4,fro:3}[S.p]||3;const amt=base+Math.floor(S.pat.aff||0);S.money=(S.money||0)+(amt);if(Math.random()<.5)say({p:S.pat.name+"がお小遣いをくれた。(銅貨+"+amt+")"});return}if(S.spouse&&familyRole()==="supported"){const inc=spouseIncome();const amt=4+Math.floor(inc/2);S.money=(S.money||0)+(amt);if(inc>=7&&Math.random()<.15){S.money=(S.money||0)+(1)*20;say({p:spouseWord()+"がお小遣いと、こっそり銀貨をくれた。(銅貨+"+amt+"・銀貨+1)"})}else if(Math.random()<.5)say({p:spouseWord()+"がお小遣いをくれた。(銅貨+"+amt+")"})}}

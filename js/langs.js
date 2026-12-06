@@ -175,7 +175,15 @@ function langName(k){const L=LANGS[k||(typeof S!=="undefined"&&S&&S.lang)||"lat"
 const CURR={lat:["アス","デナリウス","アウレウス"],grc:["オボロス","ドラクマ","スタテル"],ara:["ペラ","シェケル","ミナ"],per:["オボロス","シグロス","ダレイコス"],san:["パナ","カルシャパナ","スヴァルナ"],zho:["五銖銭","銀両","金両"],egy:["キテ","デベン","金のデベン"],ger:["スケアト","シリング","マルク"],nor:["ペニング","エイリル","マルク"],arb:["ファルス","ディルハム","ディーナール"]};
 const CURR_EN={lat:["as","denarius","aureus"],grc:["obol","drachma","stater"],ara:["pera","shekel","mina"],per:["obol","siglos","daric"],san:["pana","karshapana","suvarna"],zho:["wuzhu","silver liang","gold liang"],egy:["kite","deben","gold deben"],ger:["sceat","shilling","mark"],nor:["penning","eyrir","mark"],arb:["fals","dirham","dinar"]};
 function cur(i){const L=S.lang||"lat";if(S&&S.ui==="en")return (CURR_EN[L]||CURR_EN.lat)[i];return (CURR[L]||CURR.lat)[i]}
-function loc(s){return String(s).replace(/銅貨/g,cur(0)).replace(/銀貨/g,cur(1)).replace(/金貨/g,cur(2))}
+function loc(s){const B=cur(1);return String(s)
+ .replace(/金貨([0-9]+)枚/g,(m,n)=>(n*10).toFixed(2)+B).replace(/銀貨([0-9]+)枚/g,(m,n)=>(+n).toFixed(2)+B).replace(/銅貨([0-9]+)枚/g,(m,n)=>(n/20).toFixed(2)+B)
+ .replace(/金貨\+([0-9]+)/g,(m,n)=>"+"+(n*10).toFixed(2)+B).replace(/銀貨\+([0-9]+)/g,(m,n)=>"+"+(+n).toFixed(2)+B).replace(/銅貨\+([0-9]+)/g,(m,n)=>"+"+(n/20).toFixed(2)+B)
+ .replace(/金貨-([0-9]+)/g,(m,n)=>"-"+(n*10).toFixed(2)+B).replace(/銀貨-([0-9]+)/g,(m,n)=>"-"+(+n).toFixed(2)+B).replace(/銅貨-([0-9]+)/g,(m,n)=>"-"+(n/20).toFixed(2)+B)
+ .replace(/金貨([0-9]+)/g,(m,n)=>(n*10).toFixed(2)+B).replace(/銀貨([0-9]+)/g,(m,n)=>(+n).toFixed(2)+B).replace(/銅貨([0-9]+)/g,(m,n)=>(n/20).toFixed(2)+B)
+ .replace(/銅貨/g,B).replace(/銀貨/g,B).replace(/金貨/g,B)
+ .replace(/([0-9]+) gold/g,(m,n)=>(n*10).toFixed(2)+" "+B).replace(/([0-9]+) silver/g,(m,n)=>(+n).toFixed(2)+" "+B).replace(/([0-9]+) copper/g,(m,n)=>(n/20).toFixed(2)+" "+B)
+ .replace(/Gold \+([0-9]+)/g,(m,n)=>"+"+(n*10).toFixed(2)+" "+B).replace(/Silver \+([0-9]+)/g,(m,n)=>"+"+(+n).toFixed(2)+" "+B).replace(/Copper \+([0-9]+)/g,(m,n)=>"+"+(n/20).toFixed(2)+" "+B)
+ .replace(/gold/g,B).replace(/silver/g,B).replace(/copper/g,B)}
 function setLang(code){if(typeof S==="undefined"||!S){applyLang(code);return}S.langs=S.langs||{};if(S.lang&&S.lang!==code){S.langs[S.lang]=S.v;S.v=S.langs[code]||{}}applyLang(code)}
 const ORIGIN_LANG={"ガリア":"lat","ゲルマニア":"ger","北方":"nor","ヒスパニア":"lat","エジプト":"egy","シリア":"ara","ギリシア":"grc","ブリタニア":"lat","ヌミディア":"lat","ダキア":"lat","小アジア":"grc"};
 const WORLD=[{n:"ローマ",lang:"lat"},{n:"アテナイ",lang:"grc"},{n:"アレクサンドリア",lang:"grc"},{n:"メンフィス",lang:"egy"},{n:"エルサレム",lang:"ara"},{n:"アンティオキア",lang:"ara"},{n:"クテシフォン",lang:"per"},{n:"パータリプトラ",lang:"san"},{n:"長安",lang:"zho"},{n:"洛陽",lang:"zho"},{n:"リュテティア",lang:"lat"},{n:"マッティウム",lang:"ger"},{n:"カウパング",lang:"nor"},{n:"バグダード",lang:"arb"}];
