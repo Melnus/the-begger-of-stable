@@ -297,3 +297,6 @@ LOGSTRINGS.en.templates.push(
 [/^(教会|モスク|神殿)が巡礼者のための宿屋を始めた。事業がひとつ増えた。$/,"The house of worship opened an inn for pilgrims. A new business is yours."],
 [/^相続は法定相続分の習わしに従い、息子は娘の二倍の分け前を受けた。$/,"By the custom of fixed shares, sons received twice the portion of daughters."]);
 Object.assign(LOGSTRINGS.en.gloss,{"salam":"peace / a greeting","rajul":"man","khubz":"bread","tayyib":"good","ma":"water","bahr":"sea","dhahab":"gold","fidda":"silver","bayt":"house","walad":"child","madina":"city","suq":"market","kitab":"book","qalam":"pen","shams":"sun","qamar":"moon","safina":"ship","tariq":"road","sadiq":"friend","nur":"light"});
+Object.assign(STRINGS.en,{"出奔する":"Run away from home","家も財産も捨てて遠い土地へ / 一人で一から。覚えた言葉だけは持っていける":"Abandon house and wealth for a distant land / start alone from nothing; only your languages remain","本当に出奔しますか？家も財産も家族も置いていきます。覚えた言葉だけが残ります。":"Really run away? You leave house, wealth and family behind. Only your languages remain."});
+LOGSTRINGS.en.templates.push(
+[/^家も財産も捨てて出奔した。たどり着いたのは遠い土地、(.+?)。身一つだが、覚えた言葉は頭に残っている。$/,"You abandoned house and wealth and ran away. You reached a distant land: $1. You have nothing but the languages in your head."]);

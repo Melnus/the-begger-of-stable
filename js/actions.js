@@ -14,6 +14,14 @@ const ACTS=[
 {n:'頼る候補を切り替える',d:'候補を次へ',lock:()=>!S.cand||!S.cand.length,ok:()=>true,run(){S.csel=((S.csel||0)+1)%S.cand.length;say({p:'候補を切り替えた。'})}},
 {n:'この候補に頼る',d:'選んでいる候補についていく',lock:()=>!S.cand||!S.cand.length,ok:()=>true,run(){const c=S.cand[S.csel||0];S.p=c.pt;S.pt=0;S.pr=0;S.pat=c;S.cand=null;say({p:c.name+'についていくことにした。'})}},
 {n:'候補を断る',d:'誰にも頼らない',lock:()=>!S.cand||!S.cand.length,ok:()=>true,run(){S.cand=null;say({p:'声をかけてくれそうだったが、やめておいた。'})}},
+{n:'出奔する',d:'家も財産も捨てて遠い土地へ / 一人で一から。覚えた言葉だけは持っていける',lock:()=>!S.done||!!S.away,ok:()=>true,run(){
+ if(typeof confirm==="function"&&!confirm(t("本当に出奔しますか？家も財産も家族も置いていきます。覚えた言葉だけが残ります。")))return;
+ if(S.spouse&&typeof pushFamily==="function")pushFamily();
+ const keep={gen:S.gen,year:S.year,age:S.age,sex:S.sex,pname:S.pname,traits:S.traits,house:S.house,culture:S.culture,origin:S.origin,ui:S.ui,speed:S.speed,openCat:S.openCat,study:S.study||0,fit:S.fit||0,L:S.L,lineage:S.lineage||[],langs:S.langs||{},v:S.v||{},lang:S.lang||'lat'};
+ const dests=WORLD.filter(w=>w.n!==S.city);const dest=dests[Math.floor(Math.random()*dests.length)];
+ const n=fresh();Object.assign(n,keep);n.done=true;n.city=dest.n;n.settled=null;n.c=5;n.st=Math.min(n.st,60);
+ n.log=[{p:'家も財産も捨てて出奔した。たどり着いたのは遠い土地、'+dest.n+'。身一つだが、覚えた言葉は頭に残っている。'}];
+ S=n;setLang(dest.lang);if(typeof mk==="function")mk()}},
 {n:'離婚する',d:'財産を分けて別れる / 子は手元に残る',lock:()=>!S.spouse,ok:()=>true,run(){const sp=S.spouse;S.c=Math.floor(S.c/2);S.sv=Math.floor((S.sv||0)/2);S.spouse=null;say({p:sp.name+'と離婚した。財産を分け、別々の道を行く。子はあなたの手元に残った。'})}},
 {n:'選んだ人を養う',d:'住まいと稼ぎが要る / その人を家に引き取る',lock:()=>!selP()||!!S.p||!!S.dep,ok:()=>!!selP()&&homeRank()>=1&&S.c>=10,run(){const pp=selP();S.dep=pp;S.people=S.people.filter(x=>x!==pp);S.sel=0;say({p:pp.name+'を家に引き取った。今度はあなたが養う側だ。'})}},
 {n:'養っている人と縁を切る',d:'引き取った人を手放す',lock:()=>!S.dep,ok:()=>true,run(){say({p:S.dep.name+'と縁を切った。'});S.dep=null}},
@@ -109,7 +117,7 @@ const ACTS=[
 {n:'神殿に寄進する',d:'銀貨1 / アガペーが育つ',lock:()=>false,ok:()=>(S.sv||0)>=1,run(){S.sv--;S.L=S.L||{e:0,f:0,s:0,a:0};S.L.a+=6;if(Math.random()<.3)S.study=(S.study||0)+1;say({p:'神殿に寄進した。人々の見る目が少し変わった気がする。'})}}];
 const CATS=[{k:"live",n:"生きる"},{k:"people",n:"人"},{k:"place",n:"場所"},{k:"work",n:"仕事と学び"},{k:"biz",n:"事業"},{k:"church",n:"教会"},{k:"army",n:"軍隊"},{k:"court",n:"宮廷・政治"}];
 const ACAT={"聞き耳を立てる":"live","馬の世話を手伝う":"live","物乞いをする":"live","パンを買う":"live","眠る":"live","街を歩く":"live","人に質問する":"live","薬を買う":"live","考えを整理する":"live","盗賊のたまり場を探る":"live","シングラフォスを取り戻す":"live","次の世代に託す":"live","もう一周する":"live","腕立て伏せをする":"live","素振りをする":"live","走り込みをする":"live",
-"優しそうな女の人に頼る":"people","優しそうな男の人に頼る":"people","頼る候補を切り替える":"people","この候補に頼る":"people","候補を断る":"people","頼っている人と話す":"people","頼っている人に贈り物をする":"people","頼っている人に求婚する":"people","今の相手から離れる":"people","広場で人と出会う":"people","付き合う人を切り替える":"people","選んだ人と話す":"people","選んだ人に頼る":"people","出会った人と縁を切る":"people","結婚を申し込む":"people","子を授かる":"people","家族で食事をする":"people","離婚する":"people","選んだ人を養う":"people","養っている人と縁を切る":"people","世間話をする":"people","子どもと遊ぶ":"people","施しをする":"people","笑いかける":"people","子どもに教育を受けさせる":"people","選んだ人に貢ぐ":"people","奴隷を解放する":"people","奴隷に読み書きを教える":"people","奴隷や使用人に言い寄る":"people","愛人を配偶者に迎える":"people","子の方針を切り替える":"people","養子を迎える":"people","市民にパンを配る":"people",
+"優しそうな女の人に頼る":"people","優しそうな男の人に頼る":"people","頼る候補を切り替える":"people","この候補に頼る":"people","候補を断る":"people","頼っている人と話す":"people","頼っている人に贈り物をする":"people","頼っている人に求婚する":"people","今の相手から離れる":"people","広場で人と出会う":"people","付き合う人を切り替える":"people","選んだ人と話す":"people","選んだ人に頼る":"people","出会った人と縁を切る":"people","結婚を申し込む":"people","子を授かる":"people","家族で食事をする":"people","離婚する":"people","選んだ人を養う":"people","養っている人と縁を切る":"people","世間話をする":"people","子どもと遊ぶ":"people","施しをする":"people","笑いかける":"people","子どもに教育を受けさせる":"people","選んだ人に貢ぐ":"people","奴隷を解放する":"people","奴隷に読み書きを教える":"people","奴隷や使用人に言い寄る":"people","愛人を配偶者に迎える":"people","子の方針を切り替える":"people","養子を迎える":"people","出奔する":"people","市民にパンを配る":"people",
 "市場区へ移る":"place","学術区へ移る":"place","貧民街へ戻る":"place","家を借りる":"place","家を買う":"place","大きな家に引っ越す":"place","遠くの都市へ移住する":"place","帰国する":"place","家を改築する":"place","使用人を雇う":"place","奴隷を買う":"place","奴隷を売る":"place","旅に出る":"place",
 "市場で働く":"work","通訳をする":"work","写本の仕事":"work","銅貨20枚を銀貨1枚に両替":"work","銀貨10枚を金貨1枚に両替":"work","銀貨1枚を銅貨20枚に両替":"work","金貨1枚を銀貨10枚に両替":"work","読み書きを教わる":"work","本を買う":"work","本を読んでもらう":"work","港で荷揚げをする":"work","商隊の護衛をする":"work","貴族の邸で講義をする":"work","祭りで露店を出す":"work",
 "自分の事業を起こす":"biz","事業を拡大する":"biz","従業員を雇う":"biz","土地を買う":"biz","賃貸物件を買う":"biz","荘園を築く":"biz","荘園を拡張する":"biz","商売に投資する":"biz","金を貸し付ける":"biz","金貨で大口貸付をする":"biz","交易船に積み荷を出す":"biz","定期市で仲買をする":"biz","家で荷を売る":"biz","選んだ人と事業を起こす":"biz","商売で競り勝つ":"biz",
