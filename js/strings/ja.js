@@ -290,3 +290,7 @@ LOGSTRINGS.ja={patterns:[
 ["log_287",new RegExp("^相続は法定相続分の習わしに従い、息子は娘の二倍の分け前を受けた。$")],
 ["log_288",new RegExp("^家も財産も捨てて出奔した。たどり着いたのは遠い土地、(.+?)。身一つだが、覚えた言葉は頭に残っている。$")]
 ]};
+LOGSTRINGS.ja.patterns.push(
+["log_ultimo",new RegExp("^相続は末子相続の習わしに従い、炉と家畜は末の息子が継いだ。$")],
+["log_matri",new RegExp("^相続は母系の習わしに従い、家は長女が継いだ。$")],
+["log_ie",new RegExp("^相続は家督の習わしに従い、家は長男が継いだ。$")]);
