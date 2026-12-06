@@ -29,6 +29,25 @@ inca:{n:"インカ",inh:"ie",asm:"court"},amazon:{n:"アマゾン",inh:"matri",a
 const ORIGIN_CULT={"ガリア":"roman","ゲルマニア":"germanic","ヒスパニア":"roman","エジプト":"greek","シリア":"greek","ギリシア":"greek","ブリタニア":"roman","ヌミディア":"roman","ダキア":"roman","小アジア":"greek","北方":"norse","草原":"nomadic","アフリカ":"african","インド":"indian","インドシナ":"indochinese","日本":"japanese","北極":"inuit","北米":"plains","メキシコ":"aztec","カリブ":"carib","アンデス":"inca","アマゾン":"amazon"};
 const CITY_REGION={"ローマ":"italy","オスティア":"italy","カプア":"italy","ポンペイ":"italy","ラヴェンナ":"italy","メディオラヌム":"italy","リュテティア":"gaul","マッティウム":"germania","カウパング":"norse","アレラーテ":"gaul","タラッコ":"hispania","ロンディニウム":"britain","キルタ":"west","サルミゼゲトゥサ":"north","エフェソス":"east","バグダード":"east","カラコルム":"steppe","トンブクトゥ":"africa","アンコール":"asia","京都":"asia","奈良":"asia","アテナイ":"east","アレクサンドリア":"egypt","メンフィス":"egypt","エルサレム":"east","アンティオキア":"east","クテシフォン":"east","パータリプトラ":"asia","長安":"asia","洛陽":"asia","イグルーリク":"americas","カホキア":"americas","テノティティトラン":"americas","グアナハニ":"americas","クスコ":"americas","マナオス":"americas"};
 const ORIGIN_REGION={"ガリア":"gaul","ゲルマニア":"germania","ヒスパニア":"hispania","エジプト":"egypt","シリア":"east","ギリシア":"east","ブリタニア":"britain","ヌミディア":"west","ダキア":"north","小アジア":"east","北方":"norse","草原":"steppe","アフリカ":"africa","インド":"asia","インドシナ":"asia","日本":"asia","北極":"americas","北米":"americas","メキシコ":"americas","カリブ":"americas","アンデス":"americas","アマゾン":"americas"};
+const TECHS=[
+{id:"writing",n:"文字の普及",y:1,cost:3,req:null,d:"研究の進みが速くなる"},
+{id:"iron",n:"鉄器の普及",y:1,cost:4,req:null,d:"盗賊退治の勝率+5%"},
+{id:"sailing",n:"帆船の改良",y:700,cost:5,req:null,d:"旅の荷物上限+10"},
+{id:"compass",n:"羅針盤",y:1100,cost:5,req:"sailing",d:"旅の荷物上限+10"},
+{id:"gunpowder",n:"火薬",y:1250,cost:6,req:"iron",d:"盗賊退治の勝率+10%"},
+{id:"banking",n:"銀行と簿記",y:1400,cost:6,req:"writing",d:"事業収入+10%"},
+{id:"printing",n:"活版印刷",y:1450,cost:7,req:"writing",d:"本が半額、研究の進みが速くなる"},
+{id:"medicine",n:"近代医学",y:1550,cost:7,req:null,d:"寿命+5年"},
+{id:"steam",n:"蒸気機関",y:1760,cost:9,req:"iron",d:"事業収入+30%"},
+{id:"railway",n:"鉄道",y:1830,cost:9,req:"steam",d:"旅の荷物上限+20"},
+{id:"germ",n:"細菌論と衛生",y:1860,cost:8,req:"medicine",d:"寿命+5年、重病の進行が遅くなる"},
+{id:"electricity",n:"電気",y:1880,cost:10,req:"steam",d:"事業収入+20%"},
+{id:"antibiotics",n:"抗生物質",y:1928,cost:9,req:"germ",d:"重病の進行がさらに遅くなる"}];
+function hasTech(id){return !!(S.tech&&S.tech.includes(id))}
+function availTech(){return TECHS.filter(tk=>(S.year||1)>=tk.y&&!hasTech(tk.id)&&(!tk.req||hasTech(tk.req)))}
+function techMult(){let m=1;if(hasTech("banking"))m+=0.1;if(hasTech("steam"))m+=0.3;if(hasTech("electricity"))m+=0.2;return m}
+function cargoCap(){return 20+(hasTech("sailing")?10:0)+(hasTech("compass")?10:0)+(hasTech("railway")?20:0)}
+function pickTech(i){const av=availTech();const tk=av[i];if(!tk)return;if((S.rp||0)<tk.cost){say({p:"研究が足りない。"});render();save();return}S.rp-=tk.cost;S.tech=S.tech||[];S.tech.push(tk.id);S.techSel=null;say({p:"技術をものにした:"+tk.n+"。"+tk.d+"。"});mk();render();save()}
 function cultureOf(){return CULT[S.culture]||CULT.roman}
 function templeWord(){const c=S.culture;return c==="islamic"?"モスク":c==="japanese"?"神社":(c==="germanic"||c==="norse"||c==="danish"||c==="indian"||c==="indochinese"||c==="nomadic"||c==="aztec"||c==="inca"||c==="inuit"||c==="plains"||c==="carib"||c==="amazon")?"神殿":"教会"}
 function regionOf(){return CITY_REGION[S.city]||ORIGIN_REGION[S.origin]||"italy"}
@@ -100,7 +119,7 @@ function genPerson(){const sex=Math.random()<.5?"m":"f";const pool=sex==="f"?PTF
 function selP(){if(S.rsel!=null&&S.raised&&S.raised[S.rsel])return S.raised[S.rsel];if(!S.people||!S.people.length)return null;S.sel=Math.max(0,Math.min(S.sel||0,S.people.length-1));return S.people[S.sel]}
 function faceHtml(){
  if(S.market&&S.market.list&&S.market.list.length){const M=S.market;const head=M.kind==="servant"?"使用人の候補:":M.kind==="young"?"奴隷市場(少年少女):":M.kind==="adopt"?"養子の候補:":"奴隷市場:";return "<p>"+t(head)+"</p>"+M.list.map((c,i)=>'<button onclick="pickMarket('+i+')">'+c.name+"("+c.age+t("歳")+"・"+t(c.sex==="f"?"女":"男")+t("、特徴:")+c.traits.map(t).join(", ")+") / "+(M.kind==="young"?(t("銀貨")+c.price):M.kind==="servant"?t("金貨1"):M.kind==="adopt"?t("銀貨5"):t("金貨2"))+"</button>").join("")+'<button onclick="declineMarket()">'+t("買うのをやめる")+"</button>"}
- if(S.firmSel)return "<p>"+t("どんな事業を起こす？（銀貨5は支払い済み）")+"</p>"+FIRMS.map((f,i)=>'<button onclick="pickFirm('+i+')">'+t(f.n)+" ― "+t(f.d)+"</button>").join("");
+ if(S.techSel){const av=availTech();return "<p>"+t("どの技術を学ぶ？（研究")+(S.rp||0)+")</p>"+av.map((tk,i)=>'<button onclick="pickTech('+i+')">'+t(tk.n)+" ("+t("研究")+tk.cost+") ― "+t(tk.d)+"</button>").join("")+'<button onclick="cancelTech()">'+t("やめる")+"</button>"}  if(S.firmSel)return "<p>"+t("どんな事業を起こす？（銀貨5は支払い済み）")+"</p>"+FIRMS.map((f,i)=>'<button onclick="pickFirm('+i+')">'+t(f.n)+" ― "+t(f.d)+"</button>").join("");
  if(S.hire)return "<p>"+t("従業員の候補:")+"</p>"+S.hire.map((c,i)=>'<button onclick="pickHire('+i+')">'+c.name+"("+t(c.kind)+t("、特徴:")+c.traits.map(t).join(", ")+(c.cost?" / "+t("雇い入れ銀貨")+c.cost:"")+")</button>").join("")+'<button onclick="declineHire()">'+t("雇わない")+"</button>";
  if(S.armyPromo)return "<p>"+t("軍で昇進の打診が来ている:")+"</p>"+'<button onclick="promoSafe()">'+t("堅実に務めて昇進する")+"</button>"+'<button onclick="promoRisk()">'+t("危険な任務で手柄を狙う")+"</button>";
  if(S.trip)return "<p>"+t("旅の行き先を選ぶ（家は ")+cityName(S.city)+t(" に残る）")+"</p>"+S.trip.map((w,i)=>'<button onclick="pickTrip('+i+')">'+cityName(w.n)+"("+langName(w.lang)+")</button>").join("")+'<button onclick="cancelTrip()">'+t("やめる")+"</button>";
@@ -141,7 +160,7 @@ function fertile(){const P=S.spouse||S.conc;if(!P)return false;return motherAge(
 function conceive(){const ma=motherAge();const yan=S.spouse&&(S.spouse.traits||[]).includes('病的');if(ma<=35)return true;if(ma<=40)return Math.random()<(yan?.9:.7);return Math.random()<(yan?.65:.4)}
 function makeChild(){const dad=S.sex==="f"?S.spouse:null,mom=S.sex==="f"?null:S.spouse;const pt=(S.traits||[]),st=(S.spouse||S.conc||{traits:pt}).traits;const pool=pt.concat(st);const tr=[];tr.push(pt[Math.floor(Math.random()*pt.length)]);const t2=st[Math.floor(Math.random()*st.length)];if(!tr.includes(t2))tr.push(t2);while(tr.length<3){const t=pool[Math.floor(Math.random()*pool.length)];if(!tr.includes(t))tr.push(t)}if(Math.random()<.12){tr[Math.floor(Math.random()*3)]=TRAITS[Math.floor(Math.random()*TRAITS.length)];say({p:'その子には、両親のどちらにもない特徴が現れた。(突然変異)'})}const sex=Math.random()<.5?"m":"f";const ch={name:genName(S.culture||S.origin,sex),sex:sex,traits:tr,bornYear:S.year};S.children.push(ch);say({p:'子が生まれた。'+ch.name+'、特徴は'+tr.join('、')+'。'+(S.children.length===1?'これで家系は絶えずに済む。':'子は'+S.children.length+'人になった。')})}
 function gradeOf(){const w=(S.money||0)+iq()*2;return w>=300?"S":w>=180?"A":w>=100?"B":w>=50?"C":w>=20?"D":"E"}
-function nextGen(msg){migrateMoney(S);const heir=heirOf()||S.children[0];const g=gradeOf();const lin=(S.lineage||[]).concat([{gen:S.gen,name:S.pname,from:S.year-(S.age-20),to:S.year,traits:(S.traits||[]).join('、'),grade:g,place:S.settled||S.city}]);const leg=S.spouse?.4:.15;const n=fresh();n.gen=S.gen+1;n.year=S.year;n.lineage=lin;n.pname=heir.name;n.sex=heir.sex||"m";n.traits=heir.traits;n.age=Math.max(18,Math.min(40,S.year-heir.bornYear||20));n.city=S.settled||S.city;n.origin=S.origin;n.culture=S.culture||ORIGIN_CULT[S.origin]||"roman";n.house=S.house||pickHouse(n.culture);n.y2k=S.y2k||0;if(S.settled)n.city=S.settled;const _inh=(S.culture==="french"&&(S.year||1)>=1200)?"roman":cultureOf().inh;
+function nextGen(msg){migrateMoney(S);const heir=heirOf()||S.children[0];const g=gradeOf();const lin=(S.lineage||[]).concat([{gen:S.gen,name:S.pname,from:S.year-(S.age-20),to:S.year,traits:(S.traits||[]).join('、'),grade:g,place:S.settled||S.city}]);const leg=S.spouse?.4:.15;const n=fresh();n.gen=S.gen+1;n.year=S.year;n.lineage=lin;n.pname=heir.name;n.sex=heir.sex||"m";n.traits=heir.traits;n.age=Math.max(18,Math.min(40,S.year-heir.bornYear||20));n.city=S.settled||S.city;n.origin=S.origin;n.culture=S.culture||ORIGIN_CULT[S.origin]||"roman";n.house=S.house||pickHouse(n.culture);n.y2k=S.y2k||0;n.tech=S.tech||[];if(S.settled)n.city=S.settled;const _inh=(S.culture==="french"&&(S.year||1)>=1200)?"roman":cultureOf().inh;
 let _pool={roman:.6,equal:.8,partible:.9,odal:.4,faraid:.75,ultimo:.5,matri:.7,ie:.4}[_inh]||.6;if(hasCombo("多産"))_pool*=.5;
 const _sons=S.children.filter(c=>c.sex==="m").length;
 const _div=_inh==="partible"?Math.max(1,_sons):Math.max(1,S.children.length);
@@ -195,3 +214,5 @@ function acceptDeal(){const D=S.deal;if(!D)return;if(D.kind==="trade"){if((S.mon
  else if(D.kind==="bulk"){if(!payCopper(10)){say({p:"銅貨が足りない。"});return}S.deal=null;const g=GOODS[Math.floor(Math.random()*GOODS.length)];S.goods=S.goods||{};S.goods[g.n]=(S.goods[g.n]||0)+5;S.goodsCost=(S.goodsCost||0)+10;say({p:"問屋から"+g.n+"を5つ、安く仕入れた。家で売れば儲けになるかもしれない。"})}
  else if(D.kind==="engage"){const ix=(S.children||[]).findIndex((c,i)=>i>0&&c.name===D.child);S.deal=null;if(ix<0){say({p:"その子はもう家にいなかった。縁談は流れた。"});render();save();return}const ch=S.children.splice(ix,1)[0];S.raised=S.raised||[];if(S.raised.length<20)S.raised.push({name:ch.name,sex:ch.sex,age:S.year-ch.bornYear,job:"結婚して独立",traits:ch.traits,aff:3,pt:"kind",married:true});let extra="";if(D.tier==="rich"){S.money=(S.money||0)+(8)*20;extra="結納に銀貨8が届いた。"}else if(D.tier==="official"){S.fame=(S.fame||0)+3;extra="官人の家と縁ができ、家の名声が上がった。(名声+3)"}else if(D.tier==="rival"&&S.rival){S.rival.grudge=0;S.rival.ally=true;S.money=(S.money||0)+(3)*20;extra="宿敵との婚姻同盟だ。因縁は解け、結納に銀貨3が届いた。"}else{S.money=(S.money||0)+(15);extra="ささやかな祝いの品々が届いた。(銅貨+15)"}say({p:ch.name+"は"+D.partner+"("+D.from+")と結婚し、家を出た。"+extra})}render();save()}
 function declineDeal(){const D=S.deal;if(!D)return;S.deal=null;if(D.kind==="engage"&&D.tier==="rival"&&S.rival){S.rival.grudge=(S.rival.grudge||0)+1;say({p:"宿敵の縁談を断った。相手は面目を潰されたと思っている。(因縁+1)"})}else say({p:"今回は見送った。"});render();save()}
+
+function cancelTech(){S.techSel=null;mk();render();save()}
