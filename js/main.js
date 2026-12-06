@@ -36,6 +36,7 @@ function init(){
  render();save();var TICKMS={1:3000,2:1500,3:1000};var tmr=setInterval(tick,TICKMS[S.speed||3]);setInterval(save,10000);
  $("ex").onclick=()=>{$("sv").value=btoa(unescape(encodeURIComponent(JSON.stringify({__beggarSave:1,state:S,families:famList()}))))};
  {const sb=$("setBtn"),sp=$("setPanel");if(sb&&sp)sb.onclick=()=>{sp.hidden=!sp.hidden}};
+ {const db=$("dlBtn");if(db)db.onclick=()=>{buildOffline()}};{const vn=$("verNum");if(vn)vn.textContent="v"+VERSION};
  {const hi=$("houseIn"),hb=$("houseBtn");if(hi)hi.value=S.house||"";if(hb)hb.onclick=()=>{const v=hi&&hi.value.trim();if(v){S.house=v;render();save()}}};
  {const pb=$("pauseBtn");if(pb)pb.onclick=()=>{S.paused=!S.paused;render();save()};const sb=$("spdBtn");if(sb)sb.onclick=()=>{S.speed=(S.speed||3)%3+1;clearInterval(tmr);tmr=setInterval(tick,TICKMS[S.speed]);render();save()};
   if(document.addEventListener)document.addEventListener("visibilitychange",()=>{if(document.hidden&&!S.paused){S.paused=true;render();save()}})};

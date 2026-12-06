@@ -1,3 +1,4 @@
+const VERSION="0.0.0";
 let S=null;
 const $=id=>document.getElementById(id);
 const kn=w=>(S.v[w]||0)>=3;
@@ -26,3 +27,21 @@ function migrateMoney(o){if(o&&o.money==null)o.money=(o.c||0)+(o.sv||0)*20+(o.gd
 function maxSt(){return 100+(S.fit||0)}
 
 function spouseWord(){return S.sex==="f"?"夫":"妻"}
+
+async function buildOffline(){
+ const name="the-begger-of-stable-v"+VERSION.replace(/\./g,"_")+".html";
+ function dl(text){const b=new Blob([text],{type:"text/html"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+ const scripts=[...document.querySelectorAll("script[src]")];
+ if(!scripts.length){dl("<!DOCTYPE html>\n"+document.documentElement.outerHTML);return}
+ try{
+  let html=await (await fetch(location.href)).text();
+  const cssLink=document.querySelector('link[rel="stylesheet"]');
+  if(cssLink){const css=await (await fetch(cssLink.getAttribute("href"))).text();html=html.replace(/<link[^>]*>/,"<style>\n"+css+"</style>")}
+  let combined="";
+  for(const sc of scripts){combined+=await (await fetch(sc.getAttribute("src"))).text()+"\n"}
+  let first=true;
+  html=html.replace(/<script src="[^"]+"><\/script>/g,()=>{if(first){first=false;return "<script>\n"+combined.replace(/\$/g,"$$$$")+"<\/script>"}return ""});
+  if(/<script src=/.test(html))throw new Error("inline failed");
+  dl(html);
+ }catch(e){alert(t("オフライン版を作れませんでした"))}
+}
