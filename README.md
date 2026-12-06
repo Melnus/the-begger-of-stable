@@ -71,8 +71,9 @@ the-begger-of-stable/
 ├── css/style.css
 ├── js/
 │   ├── langs.js      language packs and the world map
-│   ├── i18n.js       UI dictionaries (English / Japanese)
-│   ├── logt.js       narrative log translation table
+│   ├── i18n.js       string lookup engine (t / glossOf)
+│   ├── strings/      per-language strings: ja.js (source), en.js, zh.js
+│   ├── logt.js       narrative log translation engine
 │   ├── core.js       state, saving, hearing and word learning
 │   ├── actions.js    the action list
 │   ├── patrons.js    patrons (people you rely on)

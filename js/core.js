@@ -15,7 +15,7 @@ function hear(silent){
 }
 function lineHtml(li){
  const L=LINES[li];let all=true;const en=S&&S.ui==="en";
- const gl=w=>(en&&typeof GLOSS_EN!=="undefined"&&GLOSS_EN[w[0]])?GLOSS_EN[w[0]]:w[1];
+ const gl=w=>(en&&glossOf(w[0]))?glossOf(w[0]):w[1];
  const h=L.map(t=>{if(kn(t[0]))return '<span class="kn">'+t[0]+"<small>("+gl(t)+")</small></span>";all=false;return '<span class="fx">'+t[0]+"</span>"}).join(" ");
  return "<p>"+h+"<br>"+(all?(en?L.map(gl).join(" "):JP[li]):t("意味が分からない部分がある。"))+"</p>";
 }

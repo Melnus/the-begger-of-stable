@@ -12,7 +12,7 @@ html = (ROOT / 'index.html').read_text(encoding='utf-8')
 css = (ROOT / 'css' / 'style.css').read_text(encoding='utf-8')
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')
 
-names = re.findall(r'<script src="js/([a-z0-9]+\.js)"></script>', html)
+names = re.findall(r'<script src="js/([a-z0-9/]+\.js)"></script>', html)
 combined = '\n'.join((ROOT / 'js' / n).read_text(encoding='utf-8') for n in names)
 state = {'first': True}
 
@@ -22,7 +22,7 @@ def inline_script(m):
         return '<script>\n' + combined + '</script>'
     return ''
 
-html = re.sub(r'<script src="js/([a-z0-9]+\.js)"></script>', inline_script, html)
+html = re.sub(r'<script src="js/([a-z0-9/]+\.js)"></script>', inline_script, html)
 assert 'src="js/' not in html and 'css/style.css' not in html, 'un-inlined reference remains'
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(html, encoding='utf-8')
