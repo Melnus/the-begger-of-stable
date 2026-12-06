@@ -163,4 +163,4 @@ function cur(i){const L=S.lang||"lat";if(S&&S.ui==="en")return (CURR_EN[L]||CURR
 function loc(s){return String(s).replace(/銅貨/g,cur(0)).replace(/銀貨/g,cur(1)).replace(/金貨/g,cur(2))}
 function setLang(code){if(typeof S==="undefined"||!S){applyLang(code);return}S.langs=S.langs||{};if(S.lang&&S.lang!==code){S.langs[S.lang]=S.v;S.v=S.langs[code]||{}}applyLang(code)}
 const ORIGIN_LANG={"ガリア":"lat","ゲルマニア":"ger","北方":"nor","ヒスパニア":"lat","エジプト":"egy","シリア":"ara","ギリシア":"grc","ブリタニア":"lat","ヌミディア":"lat","ダキア":"lat","小アジア":"grc"};
-const WORLD=[{n:"ローマ",lang:"lat"},{n:"アテナイ",lang:"grc"},{n:"アレクサンドリア",lang:"grc"},{n:"メンフィス",lang:"egy"},{n:"エルサレム",lang:"ara"},{n:"アンティオキア",lang:"ara"},{n:"クテシフォン",lang:"per"},{n:"パータリプトラ",lang:"san"},{n:"長安",lang:"zho"},{n:"洛陽",lang:"zho"},{n:"リュテティア",lang:"lat"},{n:"ラインの集落",lang:"ger"},{n:"フィヨルドの村",lang:"nor"}];
+const WORLD=[{n:"ローマ",lang:"lat"},{n:"アテナイ",lang:"grc"},{n:"アレクサンドリア",lang:"grc"},{n:"メンフィス",lang:"egy"},{n:"エルサレム",lang:"ara"},{n:"アンティオキア",lang:"ara"},{n:"クテシフォン",lang:"per"},{n:"パータリプトラ",lang:"san"},{n:"長安",lang:"zho"},{n:"洛陽",lang:"zho"},{n:"リュテティア",lang:"lat"},{n:"マッティウム",lang:"ger"},{n:"カウパング",lang:"nor"}];

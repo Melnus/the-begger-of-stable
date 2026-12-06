@@ -7,7 +7,7 @@ const CITYZONE={
 "パータリプトラ":["asia"],"長安":["asia"],"洛陽":["asia"],
 "ガリア":["north","west","empire"],"ゲルマニア":["north","empire"],"ブリタニア":["north","britain","west","empire"],
 "ヒスパニア":["west","empire"],"エジプト":["east","egypt","empire"],"シリア":["east","empire"],"ギリシア":["east","empire"],
-"ヌミディア":["west","empire"],"ダキア":["north","empire"],"小アジア":["east","empire"],"リュテティア":["north","west","empire","gaul"],"ラインの集落":["north","germania"],"フィヨルドの村":["north","norse"],"北方":["north","norse"]};
+"ヌミディア":["west","empire"],"ダキア":["north","empire"],"小アジア":["east","empire"],"リュテティア":["north","west","empire","gaul"],"マッティウム":["north","germania"],"カウパング":["north","norse"],"アレラーテ":["north","west","empire","gaul"],"タラッコ":["west","empire"],"ロンディニウム":["north","britain","west","empire"],"キルタ":["west","empire"],"サルミゼゲトゥサ":["north","empire"],"エフェソス":["east","empire"],"北方":["north","norse"]};
 const EVENTS=[
 {y:9,  n:"トイトブルクの戦い", z:["north"], k:"war", t:"ゲルマン人が森でローマ3個軍団を全滅させた。北方は騒然とし、街道は焼かれている。"},
 {y:14, n:"アウグストゥス死去", z:["empire"], k:"news", t:"初代皇帝アウグストゥスが死に、ティベリウスが継いだ。帝国の空気が少し変わる。"},

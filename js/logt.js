@@ -61,7 +61,7 @@ const LOGT=[
 [/^(.+?)を養子に迎えた。神殿で儀式を済ませ、今日からあなたの家の子だ。$/,"You adopted $1. The ceremony at the temple is done; from today they are a child of your house."],
 [/^(.+?)家の放った厄介者が、あなたに嫌がらせをして逃げた。\(体力-8\)$/,"A troublemaker sent by House $1 harassed you and ran off. (stamina -8)"],
 [/^市民にパンを配った。あなたの名が広場に広がっていく。\(名声 (.+?)\)$/,"You handed out bread to the citizens. Your name is spreading through the forum. (fame $1)"],
-[/^長い旅の末、故郷(.+?)へ帰り着いた。この地が、次の世代の故郷になる。$/,"After a long journey, you arrived back in your homeland, $1. This land becomes the next generation's homeland."],
+[/^長い旅の末、故郷([^の]+?)へ帰り着いた。この地が、次の世代の故郷になる。$/,"After a long journey, you arrived back in your homeland, $1. This land becomes the next generation's homeland."],
 [/^『(.+?)』を患った。薬を飲まなければ、次のターン後に終わりが来る。$/,"You contracted '$1'. Without medicine, the end will come after the next turn."],
 [/^事業を興す決心をした。何の事業にするか、対面パネルで選ぼう。$/,"You resolved to start a business. Choose what kind in the face panel."],
 [/^家が人で溢れている。寝場所も足りない。\(この住まいの定員 (.+?)\)$/,"The house is overflowing with people. There is not even enough sleeping space. (capacity of this home: $1)"],
@@ -277,3 +277,4 @@ LOGT.push(
 [/^――第(.+?)世代。(.+?)として生まれた。父または母は、先代のあなただ。故郷は(.+?)。西暦(.+?)年、2000年まであと(.+?)年。特徴は、(.+?)。$/,"-- Generation $1. You were born as $2; your parent was the previous you. Home is $3. AD $4; $5 years to 2000. Traits: $6."],
 [/^家系は絶えた。西暦(.+?)年、第(.+?)世代、最終グレード (.+?)。2000年には届かなかった。――最初からやり直し。$/,"The line has ended. AD $1, generation $2, final grade $3. You did not reach 2000. -- Begin again."]
 );
+LOGT.push([/^長い旅の末、故郷(.+?)の(.+?)へ帰り着いた。この地が、次の世代の故郷になる。$/,"After the long journey, you reached $2 in your homeland, $1. This place will be the next generation's home."]);

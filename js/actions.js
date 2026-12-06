@@ -54,7 +54,7 @@ const ACTS=[
 {n:'家を買う',d:'銀貨3 / 家族の基盤になり、子へ残せる',lock:()=>homeRank()>=3,ok:()=>(S.sv||0)>=3,run(){S.sv-=3;S.home='own';say({p:'家を買った。この家は子へ残せる。'})}},
 {n:'大きな家に引っ越す',d:'金貨1 / 一族の屋敷になる',lock:()=>homeRank()>=4,ok:()=>(S.gd||0)>=1,run(){S.gd-=1;S.home='big';say({p:'大きな家に引っ越した。一族の屋敷と呼べる場所だ。'})}},
 {n:'遠くの都市へ移住する',d:'銀貨1 / 現地の言葉に切り替わる(覚えた言葉は言語ごとに残る)',lock:()=>!!S.away||(S.sv||0)<1,ok:()=>(S.sv||0)>=1,run(){S.sv--;const w=WORLD[Math.floor(Math.random()*WORLD.length)];S.city=w.n;S.dist=0;setLang(w.lang);say({p:w.n+'へ移住した。今日から耳に入るのは'+LANGS[w.lang].name+'だ。'})}},
-{n:'帰国する',d:'シングラフォスを取り戻した後 / 定住先が故郷になる',lock:()=>!S.done||!!S.settled||!!S.away,ok:()=>true,run(){S.settled=S.origin;S.city=S.origin;setLang(ORIGIN_LANG[S.origin]||'lat');say({p:'長い旅の末、故郷'+S.origin+'へ帰り着いた。この地が、次の世代の故郷になる。'})}},
+{n:'帰国する',d:'シングラフォスを取り戻した後 / 定住先が故郷になる',lock:()=>!S.done||!!S.settled||!!S.away,ok:()=>true,run(){const town=ORIGIN_TOWN[S.origin]||S.origin;S.settled=town;S.city=town;setLang(ORIGIN_LANG[S.origin]||'lat');say({p:'長い旅の末、故郷'+S.origin+'の'+town+'へ帰り着いた。この地が、次の世代の故郷になる。'})}},
 {n:'子どもに教育を受けさせる',d:'銀貨2 / 子が跡を継ぐとき、学びを多く受け継ぐ',lock:()=>!(S.children&&S.children.length),ok:()=>(S.sv||0)>=2,run(){S.sv-=2;S.edu=(S.edu||0)+1;say({p:'子どもに読み書きと計算を習わせた。教育への出費は '+(S.edu)+' 回分になった。'})}},
 {n:'家を改築する',d:'銀貨2 / 自分の家の眠りが良くなる(3回まで)',lock:()=>!(S.home==='own'||S.home==='big')||(S.furn||0)>=3,ok:()=>(S.sv||0)>=2,run(){S.sv-=2;S.furn=(S.furn||0)+1;say({p:'家を改築した。寝台まわりが快適になった。(改築 '+(S.furn)+'/3)'})}},
 {n:'使用人を雇う',d:'金貨1 / 候補3人から選んで雇う。食事の世話をしてくれる(世代ごとに雇い直し)',lock:()=>!!S.servant||homeRank()<2||!!S.market,ok:()=>(S.gd||0)>=1,run(){S.market={kind:'servant',list:[genServant(),genServant(),genServant()]};say({p:'使用人の候補が集まった。誰を雇おうか。'})}},
