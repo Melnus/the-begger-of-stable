@@ -14,7 +14,11 @@ function render(){const _us=$("uiSel");if(_us&&_us.value!==(S.ui||"en"))_us.valu
  applyI18n();{const pb=$("pauseBtn");if(pb){pb.textContent=t(S.paused?"再開する":"一時停止");pb.style.borderColor=S.paused?"var(--acc)":""}const sb2=$("spdBtn");if(sb2)sb2.textContent="×"+(S.speed||3)}const fl=$("famList");if(fl){const F=famList();fl.innerHTML=F.length?F.map((r,i)=>'<button onclick="restoreFamily('+i+')">'+(r.house?subNames(r.house)+t("家")+"・":"")+r.pname+t("と")+r.spouse+t("の家族(第")+r.gen+t("世代・")+r.year+t("年・")+cityName(r.city)+")</button>").join(""):'<span class="empty">'+t("まだない。結婚すると残る。")+'</span>'}if($("face"))$("face").innerHTML=faceHtml();$("log").innerHTML=S.log.map((o,i)=>{const h=o.li!==undefined?lineHtml(o.li):"<p>"+(S.ui==="en"&&typeof trLog==="function"?loc(subNames(trLog(o.p))):loc(o.p))+"</p>";return i>5?h.replace("<p>",'<p class="old">'):h}).join("");
  if(S.ui==="en"){["fam","face"].forEach(id=>{const e=$(id);if(e)e.innerHTML=e.innerHTML.replace(/・/g,", ").replace(/、/g,", ")});const st2=$("stat");if(st2)st2.textContent=st2.textContent.replace(/・/g,", ")}
  const ks=Object.keys(S.v).filter(kn),mp={};LINES.forEach(L=>L.forEach(t=>mp[t[0]]=t[1]));
- $("dict").innerHTML=ks.length?ks.map(w=>"<span><b>"+w+"</b> "+(glossOf(w)||mp[w])+"</span>").join(""):'<span class="empty">'+t('まだ1語も分からない。同じ音を3回聞くと覚える。')+'</span>';
+ const almost=Object.keys(S.v).filter(w=>S.v[w]===2);
+ const sents=[];LINES.forEach((L,li)=>{if(L.every(t=>kn(t[0])))sents.push(li)});
+ $("dict").innerHTML=(ks.length?ks.map(w=>"<span><b>"+w+"</b> "+(glossOf(w)||mp[w])+"</span>").join(""):'<span class="empty">'+t('まだ1語も分からない。同じ音を3回聞くと覚える。')+'</span>')
+ +(almost.length?'<div class="dhead">'+t('あと1回で覚える単語')+'</div>'+almost.map(w=>"<span>"+w+"</span>").join(""):"")
+ +(sents.length?'<div class="dhead">'+t('読める文')+' ('+sents.length+')</div>'+sents.slice(0,6).map(li=>{const L=LINES[li];const tr=S.ui==="en"?L.map(t2=>(glossOf(t2[0])||t2[1])).join(" "):(JP[li]||"");return "<p class=\"sent\"><b>"+L.map(t2=>t2[0]).join(" ")+"</b><br>"+tr+"</p>"}).join(""):"");
  const lo=GR.filter(x=>k>=x[0]).map(x=>x[1]).concat(LORE.filter(x=>x[0].every(kn)).map(x=>x[1]));
  $("lore").innerHTML=lo.length?lo.map(x=>"<p>"+t(x)+"</p>").join(""):'<p class="empty">'+t('まだ何も分からない。まずは聞き耳を立ててみよう。')+'</p>';
 }
